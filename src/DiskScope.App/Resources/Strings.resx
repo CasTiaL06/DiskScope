@@ -152,4 +152,146 @@
   <data name="AboutVersion" xml:space="preserve"><value>Sürüm {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>MIT Lisansı ile açık kaynak</value></data>
   <data name="AboutGitHub" xml:space="preserve"><value>GitHub'da görüntüle</value></data>
+  <data name="PaletteNoResults" xml:space="preserve"><value>Sonuç bulunamadı.</value></data>
+  <data name="PaletteHint" xml:space="preserve"><value>↑↓ gezin · Enter seç · Esc kapat</value></data>
+  <data name="PaletteActionPickFolder" xml:space="preserve"><value>Klasör analiz et</value></data>
+  <data name="PaletteAction" xml:space="preserve"><value>Eylem</value></data>
+  <data name="PalettePage" xml:space="preserve"><value>Sayfa</value></data>
+  <data name="PaletteFolder" xml:space="preserve"><value>Klasör</value></data>
+  <data name="PaletteFile" xml:space="preserve"><value>Dosya</value></data>
+  <data name="SearchPill" xml:space="preserve"><value>Ara…</value></data>
+  <data name="CardInsights" xml:space="preserve"><value>Akıllı İpuçları</value></data>
+  <data name="InsightHibernation" xml:space="preserve"><value>hiberfil.sys {0} yer kaplıyor (%{1:0.0}). Hazırda bekletmeyi kullanmıyorsanız Windows ayarlarından kapatılabilir.</value></data>
+  <data name="InsightPageFile" xml:space="preserve"><value>pagefile.sys {0} yer kaplıyor (%{1:0.0}). Bu, Windows'un sanal bellek dosyasıdır; elle silmeyin.</value></data>
+  <data name="InsightLargestFile" xml:space="preserve"><value>En büyük dosya {0} ({1}, %{2:0.0}). Konumu için Büyük Dosyalar sayfasına bakın.</value></data>
+  <data name="InsightDominantCategory" xml:space="preserve"><value>Alanın %{1:0.0} kadarı ({2}) “{0}” türündeki dosyalarda.</value></data>
+  <data name="InsightTopFolders" xml:space="preserve"><value>En büyük klasörler ({0}) alanın %{1:0.0} kadarını kaplıyor.</value></data>
+  <data name="InsightSkipped" xml:space="preserve"><value>{0:N0} öğe izin veya erişim nedeniyle okunamadı; sonuçlar bu kısım için eksik olabilir.</value></data>
+  <data name="HighlightHint" xml:space="preserve"><value>Treemap'te vurgulamak için bir türe tıklayın.</value></data>
+  <data name="LargeFilesDesc" xml:space="preserve"><value>Son analizdeki en büyük 100 dosya.</value></data>
+  <data name="LargeFilesEmpty" xml:space="preserve"><value>Büyük dosyaları görmek için önce bir disk veya klasör analiz edin.</value></data>
+  <data name="LargeFilesCount" xml:space="preserve"><value>{0:N0} dosya</value></data>
+  <data name="LargeFilesOpenLocation" xml:space="preserve"><value>Konumu aç</value></data>
+  <data name="LargeFilesNoMatch" xml:space="preserve"><value>Eşleşen dosya yok.</value></data>
+  <data name="SettingsTheme" xml:space="preserve"><value>Vurgu rengi</value></data>
+  <data name="SettingsThemeDesc" xml:space="preserve"><value>Uygulamanın neon vurgu renklerini seçin. Değişiklik hemen uygulanır.</value></data>
+  <data name="ThemeNeon" xml:space="preserve"><value>Neon Mavi-Mor</value></data>
+  <data name="ThemeAqua" xml:space="preserve"><value>Turkuaz</value></data>
+  <data name="ThemeSunset" xml:space="preserve"><value>Gün Batımı</value></data>
+  <data name="ToolExport" xml:space="preserve"><value>Dışa aktar</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>CSV olarak kaydet</value></data>
+  <data name="ExportJson" xml:space="preserve"><value>JSON olarak kaydet</value></data>
+  <data name="ExportHtml" xml:space="preserve"><value>HTML rapor olarak kaydet</value></data>
+  <data name="ExportDone" xml:space="preserve"><value>Rapor kaydedildi:
+{0}</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>Rapor kaydedilemedi: {0}</value></data>
+  <data name="ActionPause" xml:space="preserve"><value>Duraklat</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Devam et</value></data>
+  <data name="StatusPaused" xml:space="preserve"><value>Duraklatıldı: {0}</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>NexDisk Raporu</value></data>
+  <data name="ReportGenerated" xml:space="preserve"><value>Oluşturulma</value></data>
+  <data name="ReportTopFolders" xml:space="preserve"><value>En büyük klasörler</value></data>
+  <data name="ReportLargeFiles" xml:space="preserve"><value>En büyük dosyalar</value></data>
+  <data name="ReportPath" xml:space="preserve"><value>Yol</value></data>
+  <data name="DupDesc" xml:space="preserve"><value>Aynı içeriğe sahip dosyaları bulur (yalnızca ada değil, içeriğe bakılır). Bu sayfa hiçbir dosyayı silmez veya değiştirmez; yalnızca listeler.</value></data>
+  <data name="DupFolder" xml:space="preserve"><value>Aranacak klasör</value></data>
+  <data name="DupNoFolder" xml:space="preserve"><value>Henüz klasör seçilmedi</value></data>
+  <data name="DupMinSize" xml:space="preserve"><value>En küçük dosya boyutu</value></data>
+  <data name="DupStart" xml:space="preserve"><value>Aramayı başlat</value></data>
+  <data name="DupIdle" xml:space="preserve"><value>Bir klasör seçip aramayı başlatın.</value></data>
+  <data name="DupPhaseEnumerating0" xml:space="preserve"><value>Dosyalar listeleniyor…</value></data>
+  <data name="DupPhaseEnumerating" xml:space="preserve"><value>Dosyalar listeleniyor… {0:N0} aday dosya</value></data>
+  <data name="DupPhasePartial" xml:space="preserve"><value>Ön karşılaştırma: {0:N0} / {1:N0} dosya</value></data>
+  <data name="DupPhaseFull" xml:space="preserve"><value>İçerik doğrulanıyor: {0} / {1}</value></data>
+  <data name="DupNone" xml:space="preserve"><value>Yinelenen dosya bulunamadı ({0:N0} dosya karşılaştırıldı).</value></data>
+  <data name="DupSummary" xml:space="preserve"><value>{0:N0} yinelenen grup · {1} geri kazanılabilir alan · {2:N0} dosya karşılaştırıldı</value></data>
+  <data name="DupShowingFirst" xml:space="preserve"><value>İlk {0:N0} grup gösteriliyor.</value></data>
+  <data name="DupSkipped" xml:space="preserve"><value>{0:N0} öğe okunamadı.</value></data>
+  <data name="DupCancelled" xml:space="preserve"><value>Arama iptal edildi.</value></data>
+  <data name="DupFailed" xml:space="preserve"><value>Arama tamamlanamadı: {0}</value></data>
+  <data name="DupGroupTitle" xml:space="preserve"><value>{0} × {1} kopya</value></data>
+  <data name="DupWasted" xml:space="preserve"><value>{0} geri kazanılabilir</value></data>
+  <data name="DupMorePaths" xml:space="preserve"><value>… ve {0:N0} dosya daha</value></data>
+  <data name="DupExport" xml:space="preserve"><value>CSV olarak kaydet</value></data>
+  <data name="NavigationCleanup" xml:space="preserve"><value>Temizlik Merkezi</value></data>
+  <data name="CleanDesc" xml:space="preserve"><value>Geçici dosyaları ve önbellekleri bulur. Hiçbir şey sizin onayınız olmadan taşınmaz veya silinmez.</value></data>
+  <data name="CleanSafetyTitle" xml:space="preserve"><value>Güvenli temizlik</value></data>
+  <data name="CleanSafety1" xml:space="preserve"><value>• Yalnızca geçici dosyalar ve önbellekler taranır. Belgeleriniz, İndirilenler, oyunlarınız ve programlarınız taranmaz.</value></data>
+  <data name="CleanSafety2" xml:space="preserve"><value>• Hiçbir dosya kalıcı silinmez. Seçtikleriniz Windows Geri Dönüşüm Kutusu'na gönderilir ve oradan geri alınabilir.</value></data>
+  <data name="CleanSafety3" xml:space="preserve"><value>• Disk alanı, Geri Dönüşüm Kutusu'nu boşalttığınızda açılır (bu adımı siz yaparsınız).</value></data>
+  <data name="CleanSafety4" xml:space="preserve"><value>• Yönetici izni gerekmez. Windows ve Program Files klasörlerine, sistem dosyalarına hiç dokunulmaz.</value></data>
+  <data name="CleanScan" xml:space="preserve"><value>Taramaya başla</value></data>
+  <data name="CleanScanning" xml:space="preserve"><value>Aranıyor…</value></data>
+  <data name="CleanFound" xml:space="preserve"><value>{0:N0} dosya bulundu · {1}</value></data>
+  <data name="CleanScanFailed" xml:space="preserve"><value>Tarama başarısız: {0}</value></data>
+  <data name="CleanCount" xml:space="preserve"><value>{0:N0} dosya</value></data>
+  <data name="CleanMoreFiles" xml:space="preserve"><value>… ve {0:N0} dosya daha</value></data>
+  <data name="CleanToggleFiles" xml:space="preserve"><value>Dosyaları göster / gizle</value></data>
+  <data name="CleanSelected" xml:space="preserve"><value>Seçili: {0:N0} dosya · {1}</value></data>
+  <data name="CleanRecycleNote" xml:space="preserve"><value>Seçilen dosyalar Geri Dönüşüm Kutusu'na gönderilir; kalıcı silinmez.</value></data>
+  <data name="CleanRun" xml:space="preserve"><value>Seçilenleri Geri Dönüşüm Kutusu'na gönder</value></data>
+  <data name="CleanProgress" xml:space="preserve"><value>Gönderiliyor… {0:N0} / {1:N0}</value></data>
+  <data name="CleanFailed" xml:space="preserve"><value>Temizleme sırasında hata oluştu: {0}</value></data>
+  <data name="CleanConfirmBody" xml:space="preserve"><value>{0:N0} dosya ({1}) Geri Dönüşüm Kutusu'na gönderilecek:</value></data>
+  <data name="CleanConfirmNote" xml:space="preserve"><value>Dosyalar kalıcı silinmeyecek; Geri Dönüşüm Kutusu'ndan geri alabilirsiniz. Devam edilsin mi?</value></data>
+  <data name="CleanResult" xml:space="preserve"><value>{0:N0} dosya ({1}) Geri Dönüşüm Kutusu'na gönderildi.</value></data>
+  <data name="CleanResultFailed" xml:space="preserve"><value>{0:N0} dosya gönderilemedi (kullanımda olabilir).</value></data>
+  <data name="CleanResultProtected" xml:space="preserve"><value>{0:N0} dosya güvenlik kuralları nedeniyle atlandı.</value></data>
+  <data name="CleanResultDeclined" xml:space="preserve"><value>Windows bir uyarı gösterdi ve işlem durduruldu.</value></data>
+  <data name="CleanResultCancelled" xml:space="preserve"><value>İşlem iptal edildi.</value></data>
+  <data name="CleanEmptyBinHint" xml:space="preserve"><value>Alanın gerçekten açılması için Geri Dönüşüm Kutusu'nu boşaltın. Kutuyu açıp içeriği inceleyebilir, istemediğinizi geri alabilirsiniz.</value></data>
+  <data name="CleanOpenRecycleBin" xml:space="preserve"><value>Geri Dönüşüm Kutusu'nu aç</value></data>
+  <data name="CleanupCatUserTemp" xml:space="preserve"><value>Geçici dosyalar</value></data>
+  <data name="CleanupCatDescUserTemp" xml:space="preserve"><value>Kullanıcı geçici klasöründeki, 24 saatten eski dosyalar.</value></data>
+  <data name="CleanupCatBrowserCache" xml:space="preserve"><value>Tarayıcı önbellekleri</value></data>
+  <data name="CleanupCatDescBrowserCache" xml:space="preserve"><value>Chrome, Edge, Brave ve Firefox önbellek dosyaları. Tarayıcı açıksa kullanımdaki dosyalar atlanır; en iyisi tarayıcıyı kapatmaktır.</value></data>
+  <data name="CleanupCatSystemCache" xml:space="preserve"><value>Uygulama önbellekleri</value></data>
+  <data name="CleanupCatDescSystemCache" xml:space="preserve"><value>Shader önbelleği, internet önbelleği, çökme dökümleri ve hata raporları. Gerektiğinde yeniden oluşturulur.</value></data>
+  <data name="SettingsMode" xml:space="preserve"><value>Görünüm</value></data>
+  <data name="SettingsModeDesc" xml:space="preserve"><value>Koyu, açık veya Windows ayarını izleyen mod. Değişiklik hemen uygulanır.</value></data>
+  <data name="ModeDark" xml:space="preserve"><value>Koyu</value></data>
+  <data name="ModeLight" xml:space="preserve"><value>Açık</value></data>
+  <data name="ModeSystem" xml:space="preserve"><value>Sistem</value></data>
+  <data name="OverviewFavorites" xml:space="preserve"><value>Favori Klasörler</value></data>
+  <data name="FavoriteAdd" xml:space="preserve"><value>+ Klasör ekle</value></data>
+  <data name="FavoriteRemove" xml:space="preserve"><value>Favorilerden çıkar</value></data>
+  <data name="FavoriteAddCurrent" xml:space="preserve"><value>Bu klasörü favorilere ekle</value></data>
+  <data name="FavoritesEmpty" xml:space="preserve"><value>Sık kullandığınız klasörleri ekleyin ve tek tıkla analiz edin. Disk Analizi ekranındaki yıldız düğmesiyle de ekleyebilirsiniz.</value></data>
+  <data name="PaletteFavorite" xml:space="preserve"><value>Favori</value></data>
+  <data name="AlertOne" xml:space="preserve"><value>{0} sürücüsü %{1:0} dolu; yalnızca {2} boş alan kaldı.</value></data>
+  <data name="AlertMany" xml:space="preserve"><value>Doluluk eşiği aşıldı: {0}</value></data>
+  <data name="AlertItem" xml:space="preserve"><value>{0} (%{1:0})</value></data>
+  <data name="AlertAnalyze" xml:space="preserve"><value>Analiz et</value></data>
+  <data name="AlertDismiss" xml:space="preserve"><value>Kapat</value></data>
+  <data name="SettingsNotifications" xml:space="preserve"><value>Disk doluluk bildirimi</value></data>
+  <data name="SettingsNotificationsDesc" xml:space="preserve"><value>Bir yerel disk seçtiğiniz doluluk oranına ulaşınca uygulamanın üstünde uyarı gösterilir. Uyarı yalnızca uygulama açıkken görünür.</value></data>
+  <data name="SettingsNotifyEnable" xml:space="preserve"><value>Doluluk uyarısını göster</value></data>
+  <data name="SettingsNotifyThreshold" xml:space="preserve"><value>Uyarı eşiği</value></data>
+  <data name="NavigationCompare" xml:space="preserve"><value>Klasör Karşılaştırma</value></data>
+  <data name="CmpDesc" xml:space="preserve"><value>İki klasörü karşılaştırır: yalnızca birinde olan dosyalar, ikisinde de olup farklı olanlar ve aynı olanlar. Hiçbir dosyayı değiştirmez.</value></data>
+  <data name="CmpFolderA" xml:space="preserve"><value>Klasör A</value></data>
+  <data name="CmpFolderB" xml:space="preserve"><value>Klasör B</value></data>
+  <data name="CmpNoFolder" xml:space="preserve"><value>Henüz klasör seçilmedi</value></data>
+  <data name="CmpVerify" xml:space="preserve"><value>İçeriği doğrula (SHA-256)</value></data>
+  <data name="CmpVerifyHint" xml:space="preserve"><value>Daha yavaştır; boyutu aynı dosyaların içeriğini birebir karşılaştırır. Kapalıyken boyut ve değiştirilme tarihi karşılaştırılır.</value></data>
+  <data name="CmpStart" xml:space="preserve"><value>Karşılaştır</value></data>
+  <data name="CmpIdle" xml:space="preserve"><value>İki klasör seçip karşılaştırmayı başlatın.</value></data>
+  <data name="CmpRunning" xml:space="preserve"><value>Karşılaştırılıyor…</value></data>
+  <data name="CmpCancelled" xml:space="preserve"><value>Karşılaştırma iptal edildi.</value></data>
+  <data name="CmpSameFolder" xml:space="preserve"><value>İki klasör farklı olmalı.</value></data>
+  <data name="CmpFailed" xml:space="preserve"><value>Karşılaştırma başarısız: {0}</value></data>
+  <data name="CmpDone" xml:space="preserve"><value>Karşılaştırma tamamlandı ({0:0.0} sn).</value></data>
+  <data name="CmpSummaryA" xml:space="preserve"><value>A: {0:N0} dosya · {1}</value></data>
+  <data name="CmpSummaryB" xml:space="preserve"><value>B: {0:N0} dosya · {1}</value></data>
+  <data name="CmpSummarySame" xml:space="preserve"><value>Aynı: {0:N0} dosya ({1})</value></data>
+  <data name="CmpNoteVerified" xml:space="preserve"><value>İçerik SHA-256 ile doğrulandı.</value></data>
+  <data name="CmpNoteUnverified" xml:space="preserve"><value>İçerik doğrulanmadı: aynı sayılan dosyalar boyut ve tarihe göre eşleşti.</value></data>
+  <data name="CmpOnlyA" xml:space="preserve"><value>Sadece A'da ({0:N0})</value></data>
+  <data name="CmpOnlyB" xml:space="preserve"><value>Sadece B'de ({0:N0})</value></data>
+  <data name="CmpDifferent" xml:space="preserve"><value>Farklı ({0:N0})</value></data>
+  <data name="CmpRowOnlyA" xml:space="preserve"><value>Yalnızca A'da var</value></data>
+  <data name="CmpRowOnlyB" xml:space="preserve"><value>Yalnızca B'de var</value></data>
+  <data name="CmpKindSize" xml:space="preserve"><value>Boyut farklı</value></data>
+  <data name="CmpKindContent" xml:space="preserve"><value>Boyut aynı ama içerik farklı</value></data>
+  <data name="CmpKindDate" xml:space="preserve"><value>Boyut aynı, değiştirilme tarihi farklı</value></data>
 </root>

@@ -11,6 +11,60 @@
             <MenuItem Header="{loc:Tr Key=ContextCopyPath}" Click="MenuCopyPath_Click" />
         </ContextMenu>
 
+        <ContextMenu x:Key="ExportMenu">
+            <MenuItem Header="{loc:Tr Key=ExportCsv}" Click="ExportCsv_Click" />
+            <MenuItem Header="{loc:Tr Key=ExportJson}" Click="ExportJson_Click" />
+            <MenuItem Header="{loc:Tr Key=ExportHtml}" Click="ExportHtml_Click" />
+        </ContextMenu>
+
+        <DataTemplate x:Key="CategoryRowTemplate">
+            <Button HorizontalContentAlignment="Stretch"
+                    Padding="8,6"
+                    Margin="-8,0,-8,2"
+                    Click="CategoryRow_Click">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource GhostButton}">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsActive}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentSoftBrush}" />
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="54" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Width="10" Height="10" CornerRadius="3"
+                            Background="{Binding Brush}"
+                            VerticalAlignment="Center"
+                            Margin="0,0,10,0" />
+
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Name}"
+                               Style="{StaticResource BodyText}"
+                               TextTrimming="CharacterEllipsis" />
+
+                    <TextBlock Grid.Column="2"
+                               Text="{Binding SizeText}"
+                               Style="{StaticResource BodyText}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               Margin="8,0,0,0" />
+
+                    <TextBlock Grid.Column="3"
+                               Text="{Binding PercentText}"
+                               Style="{StaticResource CaptionText}"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </Button>
+        </DataTemplate>
+
         <DataTemplate x:Key="StatRowTemplate">
             <Grid Margin="0,0,0,9">
                 <Grid.ColumnDefinitions>
@@ -97,6 +151,12 @@
             </ScrollViewer>
 
             <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="12,0,0,0">
+                <Button x:Name="FavoriteButton"
+                        Style="{StaticResource IconButton}"
+                        Content="&#x2606;"
+                        Click="FavoriteButton_Click"
+                        Margin="0,0,8,0" />
+
                 <Button x:Name="RescanButton"
                         Style="{StaticResource IconButton}"
                         Content="&#xE72C;"
@@ -109,6 +169,13 @@
                         Content="{loc:Tr Key=ToolPickFolder}"
                         Padding="14,8"
                         Click="PickFolderButton_Click" />
+
+                <Button x:Name="ExportButton"
+                        Style="{StaticResource SecondaryButton}"
+                        Content="{loc:Tr Key=ToolExport}"
+                        Padding="14,8"
+                        Margin="8,0,0,0"
+                        Click="ExportButton_Click" />
             </StackPanel>
         </Grid>
 
@@ -346,15 +413,49 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- Smart insights (real data from the scan) -->
+                        <Border x:Name="InsightsCard" Style="{StaticResource CardStyle}" Margin="0,0,0,12" Visibility="Collapsed">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="&#x2726;" FontFamily="{StaticResource IconFont}" FontSize="15"
+                                               Foreground="{StaticResource AccentCyanBrush}"
+                                               VerticalAlignment="Center" Margin="0,0,10,0" />
+                                    <TextBlock Text="{loc:Tr Key=CardInsights}" Style="{StaticResource SubtitleText}" />
+                                </StackPanel>
+
+                                <ItemsControl x:Name="InsightList" Margin="0,12,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <Ellipse Width="6" Height="6" Fill="{StaticResource AccentBrush}"
+                                                         Margin="0,6,10,0" VerticalAlignment="Top" />
+
+                                                <TextBlock Grid.Column="1" Text="{Binding Text}"
+                                                           Style="{StaticResource BodyText}"
+                                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                                           TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
                         <!-- File types -->
                         <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                             <StackPanel>
                                 <TextBlock Text="{loc:Tr Key=PanelFileTypes}" Style="{StaticResource SubtitleText}" />
+                                <TextBlock Text="{loc:Tr Key=HighlightHint}" Style="{StaticResource CaptionText}" Margin="0,3,0,0" />
 
                                 <Grid x:Name="TypeBar" Height="8" Margin="0,14,0,14" />
 
                                 <ItemsControl x:Name="TypeList"
-                                              ItemTemplate="{StaticResource StatRowTemplate}" />
+                                              ItemTemplate="{StaticResource CategoryRowTemplate}" />
                             </StackPanel>
                         </Border>
 
@@ -390,6 +491,13 @@
                         Content="{loc:Tr Key=CommonCancel}"
                         Padding="14,6"
                         Click="CancelButton_Click" />
+
+                <Button x:Name="PauseButton"
+                        DockPanel.Dock="Right"
+                        Style="{StaticResource SecondaryButton}"
+                        Padding="14,6"
+                        Margin="0,0,8,0"
+                        Click="PauseButton_Click" />
 
                 <StackPanel Orientation="Horizontal">
                     <TextBlock x:Name="StatusText"

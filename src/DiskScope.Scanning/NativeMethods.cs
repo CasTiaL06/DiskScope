@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
 namespace DiskScope.Scanning;
@@ -35,4 +35,31 @@ internal static class NativeMethods
         int outBufferSize,
         out int bytesReturned,
         IntPtr overlapped);
+
+    // --- Geri Dönüşüm Kutusu'na gönderme (SHFileOperation) ---
+    public const uint FoDelete = 0x0003;
+    public const ushort FofSilent = 0x0004;
+    public const ushort FofNoConfirmation = 0x0010;
+    public const ushort FofAllowUndo = 0x0040;
+    public const ushort FofNoErrorUi = 0x0400;
+    public const ushort FofWantNukeWarning = 0x4000;
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct ShFileOpStruct
+    {
+        public IntPtr Hwnd;
+        public uint Func;
+        public string? From;
+        public string? To;
+        public ushort Flags;
+
+        [MarshalAs(UnmanagedType.Bool)]
+        public bool AnyOperationsAborted;
+
+        public IntPtr NameMappings;
+        public string? ProgressTitle;
+    }
+
+    [DllImport("shell32.dll", EntryPoint = "SHFileOperationW", CharSet = CharSet.Unicode)]
+    public static extern int ShFileOperation(ref ShFileOpStruct operation);
 }

@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
 
@@ -14,20 +14,22 @@ internal static class DarkTitleBar
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
 
-    public static void Apply(Window window)
+    /// <param name="dark">true: koyu başlık çubuğu, false: açık başlık çubuğu.</param>
+    public static void Apply(Window window, bool dark = true)
     {
         try
         {
             var handle = new WindowInteropHelper(window).EnsureHandle();
 
-            var dark = 1;
-            DwmSetWindowAttribute(handle, UseImmersiveDarkMode, ref dark, sizeof(int));
+            var immersiveDark = dark ? 1 : 0;
+            DwmSetWindowAttribute(handle, UseImmersiveDarkMode, ref immersiveDark, sizeof(int));
 
             // Renkler 0x00BBGGRR biçimindedir. #0A0D17 ve #222A4A.
-            var caption = 0x00170D0A;
+            // Açık mod: #F2F4FA ve #D3DAEA.
+            var caption = dark ? 0x00170D0A : 0x00FAF4F2;
             DwmSetWindowAttribute(handle, CaptionColor, ref caption, sizeof(int));
 
-            var border = 0x004A2A22;
+            var border = dark ? 0x004A2A22 : 0x00EADAD3;
             DwmSetWindowAttribute(handle, BorderColor, ref border, sizeof(int));
         }
         catch (Exception)

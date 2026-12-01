@@ -53,6 +53,7 @@ public partial class App : Application
             LocalizationManager.Initialize(Localization);
 
             AppServices.Initialize(paths.DataDirectory, _settingsService, _settings);
+            ThemeService.Apply(_settings.AccentTheme, _settings.ThemeMode);
 
             var mainWindow = new MainWindow();
             mainWindow.Show();

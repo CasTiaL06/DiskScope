@@ -24,6 +24,68 @@ internal static class AppServices
 
     public static DiskHealthService Health { get; } = new();
 
+    /// <summary>Bu oturumdaki son tamamlanan analiz (bellekte tutulur; Büyük Dosyalar ve arama bunu kullanır).</summary>
+    public static ScanResult? LastResult { get; private set; }
+
+    /// <summary>Yeni bir analiz tamamlandığında tetiklenir.</summary>
+    public static event EventHandler? LastResultChanged;
+
+    /// <summary>Favori klasör listesi değiştiğinde tetiklenir.</summary>
+    public static event EventHandler? FavoritesChanged;
+
+    /// <summary>Bildirim ayarları (açık/kapalı, eşik) değiştiğinde tetiklenir.</summary>
+    public static event EventHandler? NotificationSettingsChanged;
+
+    public static void RaiseNotificationSettingsChanged() => NotificationSettingsChanged?.Invoke(null, EventArgs.Empty);
+
+    public static bool IsFavorite(string path) => FavoritesLogic.Contains(Settings.FavoriteFolders, path);
+
+    /// <summary>Klasörü favorilere ekler ve kaydeder. Zaten varsa/liste doluysa false döner.</summary>
+    public static async Task<bool> AddFavoriteAsync(string path)
+    {
+        var added = FavoritesLogic.Add(Settings.FavoriteFolders, path);
+
+        if (added)
+        {
+            await SaveFavoritesAsync();
+        }
+
+        return added;
+    }
+
+    public static async Task<bool> RemoveFavoriteAsync(string path)
+    {
+        var removed = FavoritesLogic.Remove(Settings.FavoriteFolders, path);
+
+        if (removed)
+        {
+            await SaveFavoritesAsync();
+        }
+
+        return removed;
+    }
+
+    private static async Task SaveFavoritesAsync()
+    {
+        try
+        {
+            await SaveSettingsAsync();
+        }
+        catch (Exception ex)
+        {
+            // Liste bu oturumda geçerli kalır; kayıt başarısız olursa kullanıcıyı durdurmayız.
+            Serilog.Log.Warning(ex, "Favori klasörler kaydedilemedi.");
+        }
+
+        FavoritesChanged?.Invoke(null, EventArgs.Empty);
+    }
+
+    public static void SetLastResult(ScanResult result)
+    {
+        LastResult = result;
+        LastResultChanged?.Invoke(null, EventArgs.Empty);
+    }
+
     /// <summary>Tarama geçmişi değiştiğinde (yeni tarama eklendi veya geçmiş temizlendi) tetiklenir.</summary>
     public static event EventHandler? ScanHistoryChanged;
 

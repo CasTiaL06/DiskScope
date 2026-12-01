@@ -25,14 +25,15 @@ public sealed class FolderScanner
         string rootPath,
         ScanOptions? options = null,
         IProgress<ScanProgress>? progress = null,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        ScanPauseToken? pause = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(rootPath);
 
         var effectiveOptions = options ?? new ScanOptions();
 
         return Task.Run(
-            () => Scan(rootPath, effectiveOptions, progress, cancellationToken),
+            () => Scan(rootPath, effectiveOptions, progress, cancellationToken, pause),
             cancellationToken);
     }
 
@@ -40,7 +41,8 @@ public sealed class FolderScanner
         string rootPath,
         ScanOptions options,
         IProgress<ScanProgress>? progress,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        ScanPauseToken? pause)
     {
         var fullRoot = Path.GetFullPath(rootPath);
 
@@ -49,7 +51,7 @@ public sealed class FolderScanner
             throw new DirectoryNotFoundException($"Folder not found: {fullRoot}");
         }
 
-        var context = new ScanContext(options, progress, cancellationToken);
+        var context = new ScanContext(options, progress, cancellationToken, pause);
         var root = new ScanNode(fullRoot, true, null);
         var accumulator = new ScanAccumulator();
 
@@ -82,7 +84,7 @@ public sealed class FolderScanner
             categories,
             context.Issues,
             context.IssueCount,
-            context.Stopwatch.Elapsed);
+            context.Elapsed);
     }
 
     private static void ScanDirectory(
@@ -93,6 +95,7 @@ public sealed class FolderScanner
         bool parallelChildren)
     {
         context.CancellationToken.ThrowIfCancellationRequested();
+        context.WaitIfPaused();
         context.CountFolder();
 
         var subDirectories = new List<ScanNode>();
@@ -260,11 +263,18 @@ public sealed class FolderScanner
         private long _lastReport;
         private long _issueCount;
 
-        public ScanContext(ScanOptions options, IProgress<ScanProgress>? progress, CancellationToken cancellationToken)
+        private readonly ScanPauseToken? _pause;
+
+        public ScanContext(
+            ScanOptions options,
+            IProgress<ScanProgress>? progress,
+            CancellationToken cancellationToken,
+            ScanPauseToken? pause)
         {
             Options = options;
             CancellationToken = cancellationToken;
             _progress = progress;
+            _pause = pause;
             Stopwatch = Stopwatch.StartNew();
             _lastReport = Stopwatch.GetTimestamp();
         }
@@ -274,6 +284,19 @@ public sealed class FolderScanner
         public CancellationToken CancellationToken { get; }
 
         public Stopwatch Stopwatch { get; }
+
+        /// <summary>Geçen süre; duraklatılan süre çıkarılır.</summary>
+        public TimeSpan Elapsed
+        {
+            get
+            {
+                var elapsed = Stopwatch.Elapsed - (_pause?.TotalPaused ?? TimeSpan.Zero);
+
+                return elapsed < TimeSpan.Zero ? TimeSpan.Zero : elapsed;
+            }
+        }
+
+        public void WaitIfPaused() => _pause?.WaitIfPaused(CancellationToken);
 
         public long IssueCount => Interlocked.Read(ref _issueCount);
 
@@ -324,7 +347,7 @@ public sealed class FolderScanner
                 Interlocked.Read(ref _files),
                 Interlocked.Read(ref _folders),
                 Interlocked.Read(ref _bytes),
-                Stopwatch.Elapsed,
+                Elapsed,
                 currentPath));
         }
     }

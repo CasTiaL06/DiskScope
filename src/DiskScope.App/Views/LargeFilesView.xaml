@@ -1,0 +1,113 @@
+<UserControl x:Class="DiskScope.App.Views.LargeFilesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:DiskScope.App.Localization">
+
+    <Grid Margin="32,28,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,18">
+            <TextBlock Text="{loc:Tr Key=NavigationLargeFiles}" Style="{StaticResource DisplayText}" />
+            <TextBlock x:Name="DescText"
+                       Style="{StaticResource BodyText}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       Margin="0,6,0,0" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBox x:Name="SearchBox"
+                     Style="{StaticResource DarkTextBox}"
+                     MaxWidth="520"
+                     HorizontalAlignment="Left"
+                     Width="520"
+                     TextChanged="SearchBox_TextChanged" />
+
+            <TextBlock x:Name="CountText"
+                       Grid.Column="1"
+                       Style="{StaticResource CaptionText}"
+                       VerticalAlignment="Center" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <ItemsControl x:Name="FileList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardStyle}" Padding="16,12" Margin="0,0,0,8">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="150" />
+                                        <ColumnDefinition Width="100" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Width="42" Height="42" CornerRadius="11"
+                                            Background="{Binding Brush}" Margin="0,0,14,0">
+                                        <TextBlock Text="{Binding Extension}"
+                                                   FontSize="11" FontWeight="Bold"
+                                                   Foreground="White"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Margin="2,0" />
+                                    </Border>
+
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}"
+                                                   FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding FullPath}" />
+                                        <TextBlock Text="{Binding Directory}" Style="{StaticResource CaptionText}"
+                                                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                                    </StackPanel>
+
+                                    <ProgressBar Grid.Column="2"
+                                                 Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="5"
+                                                 Style="{StaticResource ThinProgress}"
+                                                 Foreground="{Binding Brush}"
+                                                 Margin="12,0,12,0" />
+
+                                    <TextBlock Grid.Column="3" Text="{Binding SizeText}"
+                                               FontFamily="Segoe UI Variable Display, Segoe UI"
+                                               FontSize="16" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               HorizontalAlignment="Right" VerticalAlignment="Center" />
+
+                                    <Button Grid.Column="4"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Content="{loc:Tr Key=LargeFilesOpenLocation}"
+                                            Padding="12,7"
+                                            Margin="16,0,0,0"
+                                            VerticalAlignment="Center"
+                                            Click="OpenLocation_Click" />
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <StackPanel x:Name="EmptyPanel" HorizontalAlignment="Left" MaxWidth="520" Visibility="Collapsed">
+                    <TextBlock x:Name="EmptyText"
+                               Style="{StaticResource BodyText}"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                    <Button x:Name="ChooseDiskButton"
+                            Style="{StaticResource PrimaryButton}"
+                            Content="{loc:Tr Key=ActionChooseDisk}"
+                            HorizontalAlignment="Left"
+                            Margin="0,16,0,0"
+                            Click="ChooseDisk_Click" />
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

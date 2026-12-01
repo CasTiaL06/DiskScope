@@ -24,6 +24,103 @@
                 </StackPanel>
             </Border>
 
+            <!-- Appearance mode -->
+            <Border Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{loc:Tr Key=SettingsMode}" Style="{StaticResource SubtitleText}" />
+                    <TextBlock Text="{loc:Tr Key=SettingsModeDesc}"
+                               Style="{StaticResource CaptionText}" Margin="0,4,0,14" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="ModeDark" GroupName="Mode" Style="{StaticResource ChoiceChip}"
+                                     Content="{loc:Tr Key=ModeDark}" Checked="Mode_Checked" />
+                        <RadioButton x:Name="ModeLight" GroupName="Mode" Style="{StaticResource ChoiceChip}"
+                                     Content="{loc:Tr Key=ModeLight}" Checked="Mode_Checked" />
+                        <RadioButton x:Name="ModeSystem" GroupName="Mode" Style="{StaticResource ChoiceChip}"
+                                     Content="{loc:Tr Key=ModeSystem}" Checked="Mode_Checked" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Accent theme -->
+            <Border Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{loc:Tr Key=SettingsTheme}" Style="{StaticResource SubtitleText}" />
+                    <TextBlock Text="{loc:Tr Key=SettingsThemeDesc}"
+                               Style="{StaticResource CaptionText}" Margin="0,4,0,14" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="ThemeNeon" GroupName="Theme" Style="{StaticResource ChoiceChip}" Checked="Theme_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="12" Height="12" Margin="0,0,8,0">
+                                    <Ellipse.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#4C8DFF" Offset="0" />
+                                            <GradientStop Color="#8B5CF6" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <TextBlock Text="{loc:Tr Key=ThemeNeon}" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="ThemeAqua" GroupName="Theme" Style="{StaticResource ChoiceChip}" Checked="Theme_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="12" Height="12" Margin="0,0,8,0">
+                                    <Ellipse.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#14B8A6" Offset="0" />
+                                            <GradientStop Color="#3B82F6" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <TextBlock Text="{loc:Tr Key=ThemeAqua}" />
+                            </StackPanel>
+                        </RadioButton>
+
+                        <RadioButton x:Name="ThemeSunset" GroupName="Theme" Style="{StaticResource ChoiceChip}" Checked="Theme_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="12" Height="12" Margin="0,0,8,0">
+                                    <Ellipse.Fill>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                            <GradientStop Color="#F97316" Offset="0" />
+                                            <GradientStop Color="#EC4899" Offset="1" />
+                                        </LinearGradientBrush>
+                                    </Ellipse.Fill>
+                                </Ellipse>
+                                <TextBlock Text="{loc:Tr Key=ThemeSunset}" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Notifications -->
+            <Border Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,16">
+                <StackPanel>
+                    <TextBlock Text="{loc:Tr Key=SettingsNotifications}" Style="{StaticResource SubtitleText}" />
+                    <TextBlock Text="{loc:Tr Key=SettingsNotificationsDesc}"
+                               Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,4,0,14" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <CheckBox x:Name="NotifyCheck" Style="{StaticResource DarkCheckBox}"
+                                  VerticalAlignment="Center"
+                                  Checked="Notify_Changed" Unchecked="Notify_Changed" />
+                        <TextBlock Text="{loc:Tr Key=SettingsNotifyEnable}" Style="{StaticResource BodyText}"
+                                   VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </StackPanel>
+
+                    <TextBlock Text="{loc:Tr Key=SettingsNotifyThreshold}" Style="{StaticResource CaptionText}" Margin="0,16,0,8" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <RadioButton x:Name="Thr80" GroupName="Thr" Style="{StaticResource ChoiceChip}" Content="%80" Checked="Threshold_Checked" />
+                        <RadioButton x:Name="Thr85" GroupName="Thr" Style="{StaticResource ChoiceChip}" Content="%85" Checked="Threshold_Checked" />
+                        <RadioButton x:Name="Thr90" GroupName="Thr" Style="{StaticResource ChoiceChip}" Content="%90" Checked="Threshold_Checked" />
+                        <RadioButton x:Name="Thr95" GroupName="Thr" Style="{StaticResource ChoiceChip}" Content="%95" Checked="Threshold_Checked" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
             <!-- Background -->
             <Border Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,16">
                 <StackPanel>

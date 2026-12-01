@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using DiskScope.App.Services;
 
 namespace DiskScope.App.Controls;
 
@@ -33,8 +34,13 @@ public sealed class UsageChart : FrameworkElement
 
     private static readonly FontFamily Font = new("Segoe UI Variable Text, Segoe UI");
 
-    private static readonly Brush LabelBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xA3, 0xAD, 0xCB)));
     private static readonly Pen GridPen = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0x40, 0x7C, 0x8B, 0xB5)), 1));
+
+    public UsageChart()
+    {
+        // Tema değişince grafik yeni vurgu renkleriyle yeniden çizilir.
+        ThemeService.Changed += (_, _) => InvalidateVisual();
+    }
 
     public IReadOnlyList<ChartPoint>? Points
     {
@@ -73,6 +79,8 @@ public sealed class UsageChart : FrameworkElement
         var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
         var points = Points;
 
+        var labelBrush = ResourceBrush("TextSecondaryBrush", Brushes.Gray);
+
         const double left = 44;
         const double right = 16;
         const double top = 12;
@@ -92,13 +100,13 @@ public sealed class UsageChart : FrameworkElement
 
             dc.DrawLine(GridPen, new Point(plot.Left, y), new Point(plot.Right, y));
 
-            var label = Text($"{percent}%", 11, LabelBrush, dpi);
+            var label = Text($"{percent}%", 11, labelBrush, dpi);
             dc.DrawText(label, new Point(plot.Left - 8 - label.Width, y - label.Height / 2));
         }
 
         if (points is null || points.Count < 2)
         {
-            var message = Text(EmptyMessage, 12, LabelBrush, dpi);
+            var message = Text(EmptyMessage, 12, labelBrush, dpi);
             message.MaxTextWidth = Math.Max(40, plot.Width - 40);
             message.TextAlignment = TextAlignment.Center;
 
@@ -115,7 +123,7 @@ public sealed class UsageChart : FrameworkElement
 
             positions[i] = new Point(plot.Left + i * step, plot.Top + (1 - value / 100.0) * plot.Height);
 
-            var day = Text(points[i].Label, 11, LabelBrush, dpi);
+            var day = Text(points[i].Label, 11, labelBrush, dpi);
             dc.DrawText(day, new Point(positions[i].X - day.Width / 2, plot.Bottom + 8));
         }
 
@@ -138,9 +146,12 @@ public sealed class UsageChart : FrameworkElement
 
         area.Freeze();
 
+        var primary = ResourceColor("AccentBrush", Color.FromRgb(0x4C, 0x8D, 0xFF));
+        var secondary = ResourceColor("AccentPurpleBrush", Color.FromRgb(0x8B, 0x5C, 0xF6));
+
         var fill = new LinearGradientBrush(
-            Color.FromArgb(0x70, 0x4C, 0x8D, 0xFF),
-            Color.FromArgb(0x00, 0x8B, 0x5C, 0xF6),
+            Color.FromArgb(0x70, primary.R, primary.G, primary.B),
+            Color.FromArgb(0x00, secondary.R, secondary.G, secondary.B),
             90);
 
         dc.DrawGeometry(fill, null, area);
@@ -160,13 +171,13 @@ public sealed class UsageChart : FrameworkElement
 
         line.Freeze();
 
-        var stroke = new LinearGradientBrush(Color.FromRgb(0x4C, 0x8D, 0xFF), Color.FromRgb(0x8B, 0x5C, 0xF6), 0);
+        var stroke = new LinearGradientBrush(primary, secondary, 0);
         var pen = new Pen(stroke, 3) { LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
 
         dc.DrawGeometry(null, pen, line);
 
         // Noktalar
-        var dotFill = new SolidColorBrush(Color.FromRgb(0x0A, 0x0D, 0x17));
+        var dotFill = ResourceBrush("Surface1Brush", Brushes.Black);
         var dotPen = new Pen(new SolidColorBrush(Color.FromRgb(0x7F, 0xB0, 0xFF)), 2);
 
         foreach (var position in positions)
@@ -180,7 +191,7 @@ public sealed class UsageChart : FrameworkElement
         if (Reveal >= 0.98)
         {
             var last = positions[^1];
-            var bubble = Text(string.Format(CultureInfo.CurrentCulture, "{0:0.0}%", points[^1].Value), 12, Brushes.White, dpi);
+            var bubble = Text(string.Format(CultureInfo.CurrentCulture, "{0:0.0}%", points[^1].Value), 12, ResourceBrush("TextPrimaryBrush", Brushes.White), dpi);
 
             var box = new Rect(
                 Math.Min(last.X - bubble.Width / 2 - 8, ActualWidth - bubble.Width - 18),
@@ -189,8 +200,8 @@ public sealed class UsageChart : FrameworkElement
                 bubble.Height + 8);
 
             dc.DrawRoundedRectangle(
-                new SolidColorBrush(Color.FromRgb(0x1C, 0x23, 0x40)),
-                new Pen(new SolidColorBrush(Color.FromRgb(0x34, 0x3E, 0x6B)), 1),
+                ResourceBrush("Surface3Brush", Brushes.DimGray),
+                new Pen(ResourceBrush("BorderBrush", Brushes.Gray), 1),
                 box,
                 6,
                 6);
@@ -198,6 +209,12 @@ public sealed class UsageChart : FrameworkElement
             dc.DrawText(bubble, new Point(box.X + 8, box.Y + 4));
         }
     }
+
+    private static Brush ResourceBrush(string key, Brush fallback) =>
+        Application.Current?.Resources[key] as Brush ?? fallback;
+
+    private static Color ResourceColor(string key, Color fallback) =>
+        Application.Current?.Resources[key] is SolidColorBrush brush ? brush.Color : fallback;
 
     private static FormattedText Text(string text, double size, Brush brush, double dpi) =>
         new(

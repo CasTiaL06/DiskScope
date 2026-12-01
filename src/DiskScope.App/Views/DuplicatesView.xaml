@@ -1,0 +1,158 @@
+<UserControl x:Class="DiskScope.App.Views.DuplicatesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:DiskScope.App.Localization">
+
+    <Grid Margin="32,28,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,18">
+            <TextBlock Text="{loc:Tr Key=NavigationDuplicates}" Style="{StaticResource DisplayText}" />
+            <TextBlock Text="{loc:Tr Key=DupDesc}"
+                       Style="{StaticResource BodyText}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       TextWrapping="Wrap"
+                       Margin="0,6,0,0" />
+        </StackPanel>
+
+        <!-- Setup -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="22" Margin="0,0,0,14">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Key=DupFolder}" Style="{StaticResource CaptionText}" />
+                        <TextBlock x:Name="PathText" Style="{StaticResource SubtitleText}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <Button x:Name="PickButton"
+                            Grid.Column="1"
+                            Style="{StaticResource SecondaryButton}"
+                            Content="{loc:Tr Key=ToolPickFolder}"
+                            VerticalAlignment="Center"
+                            Margin="16,0,0,0"
+                            Click="PickButton_Click" />
+                </Grid>
+
+                <TextBlock Text="{loc:Tr Key=DupMinSize}" Style="{StaticResource CaptionText}" Margin="0,18,0,8" />
+
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton x:Name="Min256K" GroupName="MinSize" Style="{StaticResource ChoiceChip}" Content="256 KB" Checked="MinSize_Checked" />
+                    <RadioButton x:Name="Min1M" GroupName="MinSize" Style="{StaticResource ChoiceChip}" Content="1 MB" Checked="MinSize_Checked" />
+                    <RadioButton x:Name="Min10M" GroupName="MinSize" Style="{StaticResource ChoiceChip}" Content="10 MB" Checked="MinSize_Checked" />
+                    <RadioButton x:Name="Min100M" GroupName="MinSize" Style="{StaticResource ChoiceChip}" Content="100 MB" Checked="MinSize_Checked" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                    <Button x:Name="StartButton"
+                            Style="{StaticResource PrimaryButton}"
+                            Content="{loc:Tr Key=DupStart}"
+                            Click="StartButton_Click" />
+
+                    <Button x:Name="CancelButton"
+                            Style="{StaticResource SecondaryButton}"
+                            Content="{loc:Tr Key=CommonCancel}"
+                            Margin="8,0,0,0"
+                            Visibility="Collapsed"
+                            Click="CancelButton_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Status / summary -->
+        <Grid Grid.Row="2" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel>
+                <TextBlock x:Name="StatusText" Style="{StaticResource BodyText}"
+                           Foreground="{StaticResource TextSecondaryBrush}"
+                           TextWrapping="Wrap" />
+
+                <ProgressBar x:Name="PhaseBar" Maximum="100"
+                             Style="{StaticResource ThinProgress}"
+                             Margin="0,10,0,0"
+                             Visibility="Collapsed" />
+            </StackPanel>
+
+            <Button x:Name="ExportButton"
+                    Grid.Column="1"
+                    Style="{StaticResource SecondaryButton}"
+                    Content="{loc:Tr Key=DupExport}"
+                    VerticalAlignment="Top"
+                    Margin="16,0,0,0"
+                    IsEnabled="False"
+                    Click="ExportButton_Click" />
+        </Grid>
+
+        <!-- Results -->
+        <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto">
+            <ItemsControl x:Name="GroupList">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Style="{StaticResource CardStyle}" Padding="20,16" Margin="0,0,0,10">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource SubtitleText}" />
+
+                                    <TextBlock Grid.Column="1" Text="{Binding WastedText}"
+                                               Style="{StaticResource BodyText}"
+                                               Foreground="{StaticResource WarningBrush}"
+                                               FontWeight="SemiBold" />
+                                </Grid>
+
+                                <ItemsControl ItemsSource="{Binding Paths}" Margin="0,10,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,0,0,8">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding FileName}" Style="{StaticResource BodyText}"
+                                                               TextTrimming="CharacterEllipsis" ToolTip="{Binding FullPath}" />
+                                                    <TextBlock Text="{Binding Directory}" Style="{StaticResource CaptionText}"
+                                                               TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                                                </StackPanel>
+
+                                                <Button Grid.Column="1"
+                                                        Style="{StaticResource GhostButton}"
+                                                        Content="{loc:Tr Key=LargeFilesOpenLocation}"
+                                                        Foreground="{StaticResource AccentCyanBrush}"
+                                                        FontSize="12"
+                                                        Padding="10,5"
+                                                        Margin="12,0,0,0"
+                                                        Click="OpenLocation_Click" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Text="{Binding MoreText}" Style="{StaticResource CaptionText}" />
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

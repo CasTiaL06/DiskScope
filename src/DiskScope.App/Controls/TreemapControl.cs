@@ -18,7 +18,7 @@ namespace DiskScope.App.Controls;
 /// </summary>
 public sealed class TreemapControl : FrameworkElement
 {
-    private const int MaxDepth = 4;
+    private const int MaxDepth = 10;
     private const double Pad = 3;
     private const double HeaderHeight = 18;
 
@@ -34,7 +34,7 @@ public sealed class TreemapControl : FrameworkElement
     private static readonly Brush HeaderLabelBrush = Frozen(new SolidColorBrush(Color.FromRgb(0xA3, 0xAD, 0xCB)));
 
     private static readonly Pen ContainerPen = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x22, 0x2A, 0x4A)), 1));
-    private static readonly Pen HoverPen = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x4C, 0x8D, 0xFF)), 1.5));
+    private static readonly Brush FolderTint = Frozen(new SolidColorBrush(Color.FromArgb(0x58, 0x08, 0x0B, 0x16)));
     private static readonly Pen SelectionPen = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0xF1, 0xF3, 0xF5)), 2));
 
     public static readonly DependencyProperty RevealProperty = DependencyProperty.Register(
@@ -51,6 +51,8 @@ public sealed class TreemapControl : FrameworkElement
     private readonly TextBlock _popupDetail;
     private readonly TextBlock _popupPath;
 
+    private Pen _hoverPen = new(Brushes.DodgerBlue, 1.5);
+    private Func<ScanNode, bool>? _highlightPredicate;
     private ScanNode? _root;
     private bool _revealPending;
     private Tile? _hover;
@@ -124,6 +126,20 @@ public sealed class TreemapControl : FrameworkElement
 
     /// <summary>Dosya karolarının rengini belirler (örneğin uzantıya göre). Verilmezse kategori rengi kullanılır.</summary>
     public Func<ScanNode, Brush>? FileBrushProvider { get; set; }
+
+    /// <summary>
+    /// Verilirse, koşulu sağlamayan dosya karoları silikleştirilir (örneğin yalnızca bir dosya türü vurgulansın).
+    /// Klasör karoları içlerindeki en büyük dosyaya göre değerlendirilir.
+    /// </summary>
+    public Func<ScanNode, bool>? HighlightPredicate
+    {
+        get => _highlightPredicate;
+        set
+        {
+            _highlightPredicate = value;
+            InvalidateVisual();
+        }
+    }
 
     /// <summary>0 ile 1 arası açılış animasyonu değeri (karolar yumuşakça belirir).</summary>
     public double Reveal
@@ -267,6 +283,9 @@ public sealed class TreemapControl : FrameworkElement
         dc.DrawRectangle(BackgroundBrush, null, full);
 
         var dpi = VisualTreeHelper.GetDpi(this).PixelsPerDip;
+
+        _hoverPen = new Pen(TryFindResource("AccentBrush") as Brush ?? Brushes.DodgerBlue, 1.5);
+
         var reveal = Math.Clamp(Reveal, 0, 1);
         var scale = 0.96 + 0.04 * reveal;
 
@@ -312,25 +331,46 @@ public sealed class TreemapControl : FrameworkElement
 
             if (isHover)
             {
-                dc.DrawRoundedRectangle(null, HoverPen, rect, 5, 5);
+                dc.DrawRoundedRectangle(null, _hoverPen, rect, 5, 5);
             }
         }
         else
         {
-            tile.Fill ??= node.IsDirectory
-                ? FolderBrush
-                : node.IsSmallFilesGroup
+            var dominant = ResolveDominant(tile);
+            var dim = _highlightPredicate is not null && (dominant is null || !_highlightPredicate(dominant));
+
+            if (node.IsDirectory)
+            {
+                // Daha fazla bölünemeyen klasör: içindeki en büyük dosyanın rengiyle (koyulaştırılmış) çizilir.
+                tile.Fill ??= dominant is not null && FileBrushProvider is not null
+                    ? FileBrushProvider(dominant)
+                    : FolderBrush;
+            }
+            else
+            {
+                tile.Fill ??= node.IsSmallFilesGroup
                     ? SmallFilesTileBrush
                     : FileBrushProvider?.Invoke(node) ?? CategoryPalette.GetTileBrush(node.Category);
+            }
 
             var isFile = !node.IsDirectory && !node.IsSmallFilesGroup;
 
-            dc.DrawRoundedRectangle(tile.Fill, isFile ? LeafPen : null, rect, 3, 3);
+            dc.PushOpacity(dim ? 0.16 : 1.0);
+
+            dc.DrawRoundedRectangle(tile.Fill, isFile ? LeafPen : ContainerPen, rect, 3, 3);
+
+            if (node.IsDirectory)
+            {
+                dc.DrawRoundedRectangle(FolderTint, null, rect, 3, 3);
+            }
+
             DrawLabel(dc, tile, rect, dpi);
+
+            dc.Pop();
 
             if (isHover)
             {
-                dc.DrawRoundedRectangle(HoverOverlay, HoverPen, rect, 3, 3);
+                dc.DrawRoundedRectangle(HoverOverlay, _hoverPen, rect, 3, 3);
             }
         }
 
@@ -385,6 +425,38 @@ public sealed class TreemapControl : FrameworkElement
 
             dc.DrawText(tile.SizeText, new Point(rect.X + 7, rect.Y + 5 + tile.NameText.Height + 1));
         }
+    }
+
+    private static ScanNode? ResolveDominant(Tile tile)
+    {
+        if (!tile.DominantResolved)
+        {
+            tile.DominantResolved = true;
+            tile.Dominant = tile.Node.IsDirectory ? DominantFile(tile.Node) : (tile.Node.IsSmallFilesGroup ? null : tile.Node);
+        }
+
+        return tile.Dominant;
+    }
+
+    /// <summary>Klasörün içinde (en büyük alt öğeler izlenerek bulunan) en büyük dosya; yoksa null.</summary>
+    private static ScanNode? DominantFile(ScanNode folder)
+    {
+        var current = folder;
+
+        while (current.IsDirectory)
+        {
+            // Alt öğeler büyükten küçüğe sıralıdır; "küçük dosyalar" grubu atlanır.
+            var next = current.Children.FirstOrDefault(child => !child.IsSmallFilesGroup);
+
+            if (next is null)
+            {
+                return null;
+            }
+
+            current = next;
+        }
+
+        return current;
     }
 
     private string DisplayName(ScanNode node) => NameProvider?.Invoke(node) ?? node.Name;
@@ -528,6 +600,10 @@ public sealed class TreemapControl : FrameworkElement
         public bool HasHeader { get; set; }
 
         public Brush? Fill { get; set; }
+
+        public ScanNode? Dominant { get; set; }
+
+        public bool DominantResolved { get; set; }
 
         public FormattedText? NameText { get; set; }
 

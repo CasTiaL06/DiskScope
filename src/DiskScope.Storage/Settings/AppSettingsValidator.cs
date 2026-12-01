@@ -52,6 +52,32 @@ public static class AppSettingsValidator
             isValid = false;
         }
 
+        if (!ThemePresets.IsKnown(settings.AccentTheme))
+        {
+            settings.AccentTheme = ThemePresets.Default;
+            isValid = false;
+        }
+
+        if (settings.ThemeMode is not ("dark" or "light" or "system"))
+        {
+            settings.ThemeMode = "dark";
+            isValid = false;
+        }
+
+        var cleanedFavorites = FavoritesLogic.Clean(settings.FavoriteFolders);
+
+        if (settings.FavoriteFolders is null || !cleanedFavorites.SequenceEqual(settings.FavoriteFolders))
+        {
+            settings.FavoriteFolders = cleanedFavorites;
+            isValid = false;
+        }
+
+        if (settings.NotifyThresholdPercent is < 50 or > 99)
+        {
+            settings.NotifyThresholdPercent = 90;
+            isValid = false;
+        }
+
         // Özel görsel yalnızca düz bir dosya adı olabilir (klasör gezintisi/yol kabul edilmez).
         if (settings.CustomBackgroundFile is not null &&
             (settings.CustomBackgroundFile.Length == 0 ||

@@ -132,4 +132,25 @@ public class AppSettingsValidatorTests
         Assert.True(AppSettingsValidator.Validate(settings));
         Assert.Equal("Custom", settings.BackgroundMode);
     }
+
+    [Fact]
+    public void Validate_WhenAccentThemeIsUnknown_ResetsToDefault()
+    {
+        var settings = new AppSettings { AccentTheme = "olmayan" };
+
+        Assert.False(AppSettingsValidator.Validate(settings));
+        Assert.Equal("neon", settings.AccentTheme);
+    }
+
+    [Theory]
+    [InlineData("neon")]
+    [InlineData("aqua")]
+    [InlineData("sunset")]
+    public void Validate_WhenAccentThemeIsKnown_IsKept(string theme)
+    {
+        var settings = new AppSettings { AccentTheme = theme };
+
+        Assert.True(AppSettingsValidator.Validate(settings));
+        Assert.Equal(theme, settings.AccentTheme);
+    }
 }

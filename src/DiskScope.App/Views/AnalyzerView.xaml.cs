@@ -1,8 +1,10 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -37,6 +39,9 @@ public partial class AnalyzerView : UserControl
     private ScanProgress? _lastProgress;
     private bool _isScanning;
     private bool _syncingSelection;
+    private FileCategory? _highlightCategory;
+    private ScanPauseToken? _pauseToken;
+    private DateTime _resultCompletedUtc = DateTime.UtcNow;
     private Func<string> _emptyBody = () => Loc.T("EmptyBody");
 
     public AnalyzerView()
@@ -51,6 +56,7 @@ public partial class AnalyzerView : UserControl
         Treemap.NodeActivated += Treemap_NodeActivated;
 
         LocalizationManager.Instance.PropertyChanged += (_, _) => RefreshTexts();
+        AppServices.FavoritesChanged += (_, _) => UpdateFavoriteButton();
 
         SetState(ViewState.Empty);
         RefreshTexts();
@@ -78,7 +84,10 @@ public partial class AnalyzerView : UserControl
         _result = null;
         _current = null;
         _isScanning = true;
+        _highlightCategory = null;
+        Treemap.HighlightPredicate = null;
         _cts = new CancellationTokenSource();
+        _pauseToken = new ScanPauseToken();
 
         SetState(ViewState.Scanning);
         UpdateScanUi();
@@ -97,12 +106,14 @@ public partial class AnalyzerView : UserControl
 
         try
         {
-            var result = await _scanner.ScanAsync(path, null, progress, _cts.Token);
+            var result = await _scanner.ScanAsync(path, null, progress, _cts.Token, _pauseToken);
 
             _isScanning = false;
             _result = result;
+            _resultCompletedUtc = DateTime.UtcNow;
 
             _ = SaveSummaryAsync(result);
+            AppServices.SetLastResult(result);
 
             SetState(ViewState.Result);
             BuildPanels();
@@ -127,6 +138,7 @@ public partial class AnalyzerView : UserControl
         {
             _cts?.Dispose();
             _cts = null;
+            _pauseToken = null;
             _isScanning = false;
 
             UpdateScanUi();
@@ -188,11 +200,15 @@ public partial class AnalyzerView : UserControl
 
     private void UpdateButtons()
     {
+        UpdateFavoriteButton();
+
         RescanButton.IsEnabled = !_isScanning && _scanPath is not null;
         PickFolderButton.IsEnabled = !_isScanning;
         UpButton.IsEnabled = !_isScanning && _current?.Parent is not null;
         CancelButton.Visibility = _isScanning ? Visibility.Visible : Visibility.Collapsed;
         CancelButton.IsEnabled = _isScanning;
+        PauseButton.Visibility = _isScanning ? Visibility.Visible : Visibility.Collapsed;
+        ExportButton.IsEnabled = !_isScanning && _result is not null;
     }
 
     private void UpdateScanUi()
@@ -202,7 +218,13 @@ public partial class AnalyzerView : UserControl
             var progress = _lastProgress;
             var percent = GetPercent(progress);
 
-            StatusText.Text = Loc.F("StatusScanning", progress?.CurrentPath ?? _scanPath ?? string.Empty);
+            var paused = _pauseToken?.IsPaused == true;
+
+            StatusText.Text = Loc.F(
+                paused ? "StatusPaused" : "StatusScanning",
+                progress?.CurrentPath ?? _scanPath ?? string.Empty);
+
+            PauseButton.Content = Loc.T(paused ? "ActionResume" : "ActionPause");
 
             // Yüzde bilinmiyorsa (klasör taraması) çubuk gizlenir; sayaçlar ilerlemeyi gösterir.
             ScanProgressBar.Visibility = percent is null ? Visibility.Collapsed : Visibility.Visible;
@@ -370,7 +392,13 @@ public partial class AnalyzerView : UserControl
             Grid.SetColumn(segment, TypeBar.ColumnDefinitions.Count - 1);
             TypeBar.Children.Add(segment);
 
-            typeRows.Add(new StatRow(brush, name, SizeFormatter.Format(category.Size), Percent(category.Size, total)));
+            typeRows.Add(new StatRow(
+                brush,
+                name,
+                SizeFormatter.Format(category.Size),
+                Percent(category.Size, total),
+                category.Category,
+                _highlightCategory == category.Category));
         }
 
         TypeList.ItemsSource = typeRows;
@@ -387,7 +415,42 @@ public partial class AnalyzerView : UserControl
             .ToList();
 
         ExtList.ItemsSource = extRows;
+
+        BuildInsights();
     }
+
+    private void BuildInsights()
+    {
+        if (_result is null)
+        {
+            InsightsCard.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        var rows = ScanInsights.Create(_result)
+            .Select(insight => new InsightRow(InsightText(insight)))
+            .ToList();
+
+        InsightList.ItemsSource = rows;
+        InsightsCard.Visibility = rows.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static string InsightText(ScanInsight insight) => insight.Kind switch
+    {
+        InsightKind.Hibernation => Loc.F("InsightHibernation", SizeFormatter.Format(insight.Bytes), insight.Percent),
+        InsightKind.PageFile => Loc.F("InsightPageFile", SizeFormatter.Format(insight.Bytes), insight.Percent),
+        InsightKind.LargestFile => Loc.F("InsightLargestFile", insight.Subject, SizeFormatter.Format(insight.Bytes), insight.Percent),
+        InsightKind.DominantCategory => Loc.F(
+            "InsightDominantCategory",
+            Enum.TryParse<FileCategory>(insight.Subject, out var category)
+                ? CategoryPalette.GetName(category)
+                : insight.Subject,
+            insight.Percent,
+            SizeFormatter.Format(insight.Bytes)),
+        InsightKind.TopFoldersShare => Loc.F("InsightTopFolders", insight.Subject, insight.Percent),
+        InsightKind.SkippedItems => Loc.F("InsightSkipped", insight.Bytes),
+        _ => string.Empty
+    };
 
     private static string Percent(long part, long total) =>
         total > 0 ? $"{part * 100.0 / total:0.0}%" : "0%";
@@ -439,6 +502,43 @@ public partial class AnalyzerView : UserControl
         FolderList.SelectedItem = row;
         FolderList.ScrollIntoView(row);
         _syncingSelection = false;
+    }
+
+    /// <summary>Sağ panelde bir dosya türüne tıklayınca treemap'te yalnızca o tür vurgulanır; tekrar tıklayınca kalkar.</summary>
+    private void CategoryRow_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: StatRow { Category: { } category } })
+        {
+            return;
+        }
+
+        _highlightCategory = _highlightCategory == category ? null : category;
+
+        Treemap.HighlightPredicate = _highlightCategory is { } active
+            ? node => node.Category == active
+            : null;
+
+        BuildPanels();
+    }
+
+    /// <summary>Arama sonucundan gelen bir klasör/dosyayı gösterir (komut paleti kullanır).</summary>
+    public void Reveal(ScanNode node)
+    {
+        if (_result is null)
+        {
+            return;
+        }
+
+        if (node.IsDirectory)
+        {
+            ShowFolder(node);
+        }
+        else if (node.Parent is not null)
+        {
+            ShowFolder(node.Parent);
+            Treemap.SelectedNode = node;
+            SelectNode(node);
+        }
     }
 
     private void FolderList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -549,6 +649,175 @@ public partial class AnalyzerView : UserControl
             await StartScanAsync(dialog.FolderName, DriveHelper.GetUsedBytesIfRoot(dialog.FolderName));
         }
     }
+
+    /// <summary>Şu an gösterilen klasörün yolu (klasör değilse null).</summary>
+    private string? CurrentFolderPath() =>
+        _result is not null && _current is { IsDirectory: true } ? _current.GetFullPath() : null;
+
+    private void UpdateFavoriteButton()
+    {
+        var path = CurrentFolderPath();
+        var isFavorite = path is not null && AppServices.IsFavorite(path);
+
+        FavoriteButton.IsEnabled = !_isScanning && path is not null;
+        FavoriteButton.Content = isFavorite ? "\u2605" : "\u2606";
+        FavoriteButton.ToolTip = Loc.T(isFavorite ? "FavoriteRemove" : "FavoriteAddCurrent");
+    }
+
+    private async void FavoriteButton_Click(object sender, RoutedEventArgs e)
+    {
+        var path = CurrentFolderPath();
+
+        if (path is null)
+        {
+            return;
+        }
+
+        if (AppServices.IsFavorite(path))
+        {
+            await AppServices.RemoveFavoriteAsync(path);
+        }
+        else
+        {
+            await AppServices.AddFavoriteAsync(path);
+        }
+    }
+
+    private void PauseButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_pauseToken is null)
+        {
+            return;
+        }
+
+        if (_pauseToken.IsPaused)
+        {
+            _pauseToken.Resume();
+        }
+        else
+        {
+            _pauseToken.Pause();
+        }
+
+        UpdateSpinner(!_pauseToken.IsPaused);
+        UpdateScanUi();
+    }
+
+    private void ExportButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (Resources["ExportMenu"] is ContextMenu menu)
+        {
+            menu.PlacementTarget = ExportButton;
+            menu.Placement = PlacementMode.Bottom;
+            menu.IsOpen = true;
+        }
+    }
+
+    private async void ExportCsv_Click(object sender, RoutedEventArgs e) => await ExportAsync(ExportFormat.Csv);
+
+    private async void ExportJson_Click(object sender, RoutedEventArgs e) => await ExportAsync(ExportFormat.Json);
+
+    private async void ExportHtml_Click(object sender, RoutedEventArgs e) => await ExportAsync(ExportFormat.Html);
+
+    private enum ExportFormat
+    {
+        Csv,
+        Json,
+        Html
+    }
+
+    /// <summary>Analiz sonucunu CSV, JSON veya HTML rapor olarak kaydeder.</summary>
+    private async Task ExportAsync(ExportFormat format)
+    {
+        if (_result is not { } result)
+        {
+            return;
+        }
+
+        var extension = format switch
+        {
+            ExportFormat.Csv => "csv",
+            ExportFormat.Json => "json",
+            _ => "html"
+        };
+
+        var safeName = new string(result.RootPath.Where(char.IsLetterOrDigit).ToArray());
+
+        var dialog = new SaveFileDialog
+        {
+            FileName = $"NexDisk-{(safeName.Length > 0 ? safeName : "scan")}-{DateTime.Now:yyyyMMdd}.{extension}",
+            Filter = format switch
+            {
+                ExportFormat.Csv => "CSV (*.csv)|*.csv",
+                ExportFormat.Json => "JSON (*.json)|*.json",
+                _ => "HTML (*.html)|*.html"
+            },
+            DefaultExt = extension,
+            AddExtension = true,
+            OverwritePrompt = true
+        };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+        {
+            return;
+        }
+
+        try
+        {
+            var completedUtc = _resultCompletedUtc;
+            var culture = CultureInfo.CurrentCulture;
+            var labels = BuildReportLabels();
+
+            var content = await Task.Run(() =>
+            {
+                var data = ScanReport.Build(result, completedUtc);
+
+                return format switch
+                {
+                    ExportFormat.Csv => ScanReport.ToCsv(data),
+                    ExportFormat.Json => ScanReport.ToJson(data),
+                    _ => ScanReport.ToHtml(data, labels, culture)
+                };
+            });
+
+            // BOM'lu UTF-8: Excel Türkçe karakterleri doğru açar.
+            await File.WriteAllTextAsync(dialog.FileName, content, new UTF8Encoding(true));
+
+            MessageBox.Show(
+                Loc.F("ExportDone", dialog.FileName),
+                Loc.T("ToolExport"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Rapor kaydedilemedi: {Path}", dialog.FileName);
+
+            MessageBox.Show(
+                Loc.F("ExportFailed", ex.Message),
+                Loc.T("ToolExport"),
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
+    private static ReportLabels BuildReportLabels() => new(
+        Title: Loc.T("ReportTitle"),
+        Generated: Loc.T("ReportGenerated"),
+        TotalSize: Loc.T("SummarySize"),
+        Files: Loc.T("SummaryFiles"),
+        Folders: Loc.T("SummaryFolders"),
+        Duration: Loc.T("SummaryTime"),
+        Skipped: Loc.T("SkippedTitle"),
+        Categories: Loc.T("PanelFileTypes"),
+        Extensions: Loc.T("PanelExtensions"),
+        TopFolders: Loc.T("ReportTopFolders"),
+        LargeFiles: Loc.T("ReportLargeFiles"),
+        Path: Loc.T("ReportPath"),
+        Name: Loc.T("ColumnName"),
+        Size: Loc.T("ColumnSize"),
+        Share: Loc.T("ColumnShare"),
+        Count: Loc.T("SummaryFiles"));
 
     private void CancelButton_Click(object sender, RoutedEventArgs e)
     {
@@ -727,13 +996,25 @@ public partial class AnalyzerView : UserControl
 
     internal sealed class StatRow
     {
-        public StatRow(Brush brush, string name, string sizeText, string percentText)
+        public StatRow(
+            Brush brush,
+            string name,
+            string sizeText,
+            string percentText,
+            FileCategory? category = null,
+            bool isActive = false)
         {
             Brush = brush;
             Name = name;
             SizeText = sizeText;
             PercentText = percentText;
+            Category = category;
+            IsActive = isActive;
         }
+
+        public FileCategory? Category { get; }
+
+        public bool IsActive { get; }
 
         public Brush Brush { get; }
 

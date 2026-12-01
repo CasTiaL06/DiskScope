@@ -12,7 +12,8 @@
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource Surface0Brush}"
         Foreground="{StaticResource TextPrimaryBrush}"
-        FontFamily="Segoe UI Variable Text, Segoe UI">
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
     <Grid>
         <Grid.ColumnDefinitions>
@@ -21,14 +22,8 @@
         </Grid.ColumnDefinitions>
 
         <!-- Sidebar -->
-        <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
-            <Border.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-                    <GradientStop Color="#FF0F1325" Offset="0" />
-                    <GradientStop Color="#FF0B0E1B" Offset="0.7" />
-                    <GradientStop Color="#FF120F2B" Offset="1" />
-                </LinearGradientBrush>
-            </Border.Background>
+        <Border BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0"
+                Background="{StaticResource SidebarGradientBrush}">
 
             <Grid>
                 <Grid.RowDefinitions>
@@ -54,7 +49,36 @@
                 </StackPanel>
 
                 <!-- Main navigation -->
-                <StackPanel Grid.Row="1" Margin="14,0,14,0">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="14,0,14,0">
+                    <Button Style="{StaticResource SecondaryButton}"
+                            HorizontalContentAlignment="Stretch"
+                            Padding="14,9"
+                            Margin="0,0,0,16"
+                            Click="SearchPill_Click">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="14"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+
+                            <TextBlock Grid.Column="1" Text="{loc:Tr Key=SearchPill}"
+                                       Foreground="{StaticResource TextSecondaryBrush}"
+                                       VerticalAlignment="Center" />
+
+                            <Border Grid.Column="2" Background="{StaticResource Surface4Brush}"
+                                    CornerRadius="5" Padding="6,1">
+                                <TextBlock Text="Ctrl+K" FontSize="10"
+                                           Foreground="{StaticResource TextSecondaryBrush}" />
+                            </Border>
+                        </Grid>
+                    </Button>
+
                     <RadioButton x:Name="NavOverview" GroupName="Nav" Style="{StaticResource NavButton}"
                                  Tag="&#xE80F;" Content="{loc:Tr Key=NavigationOverview}" Checked="Nav_Checked" />
 
@@ -67,17 +91,19 @@
                     <RadioButton x:Name="NavHistory" GroupName="Nav" Style="{StaticResource NavButton}"
                                  Tag="&#xE81C;" Content="{loc:Tr Key=NavigationHistory}" Checked="Nav_Checked" />
 
-                    <!-- Planned modules (not available yet) -->
-                    <RadioButton GroupName="Nav" Style="{StaticResource NavButton}" IsEnabled="False"
-                                 ToolTipService.ShowOnDisabled="True"
-                                 ToolTip="{loc:Tr Key=NavigationSoon}"
-                                 Tag="&#xE8A5;" Content="{loc:Tr Key=NavigationLargeFiles}" />
+                    <RadioButton x:Name="NavLargeFiles" GroupName="Nav" Style="{StaticResource NavButton}"
+                                 Tag="&#xE8A5;" Content="{loc:Tr Key=NavigationLargeFiles}" Checked="Nav_Checked" />
 
-                    <RadioButton GroupName="Nav" Style="{StaticResource NavButton}" IsEnabled="False"
-                                 ToolTipService.ShowOnDisabled="True"
-                                 ToolTip="{loc:Tr Key=NavigationSoon}"
-                                 Tag="&#xE8C8;" Content="{loc:Tr Key=NavigationDuplicates}" />
+                    <RadioButton x:Name="NavDuplicates" GroupName="Nav" Style="{StaticResource NavButton}"
+                                 Tag="&#xE8C8;" Content="{loc:Tr Key=NavigationDuplicates}" Checked="Nav_Checked" />
+
+                    <RadioButton x:Name="NavCleanup" GroupName="Nav" Style="{StaticResource NavButton}"
+                                 Tag="&#xE74D;" Content="{loc:Tr Key=NavigationCleanup}" Checked="Nav_Checked" />
+
+                    <RadioButton x:Name="NavCompare" GroupName="Nav" Style="{StaticResource NavButton}"
+                                 Tag="&#x21C4;" Content="{loc:Tr Key=NavigationCompare}" Checked="Nav_Checked" />
                 </StackPanel>
+                </ScrollViewer>
 
                 <!-- Bottom navigation -->
                 <StackPanel Grid.Row="2" Margin="14,0,14,18">
@@ -101,12 +127,65 @@
                 </RadialGradientBrush>
             </Grid.Background>
 
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Disk usage alert banner -->
+            <Border x:Name="AlertBanner"
+                    Grid.Row="0"
+                    Margin="28,16,28,0"
+                    Padding="18,12"
+                    CornerRadius="12"
+                    Background="#26FBBF24"
+                    BorderBrush="{StaticResource WarningBrush}"
+                    BorderThickness="1"
+                    Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" FontSize="18"
+                               Foreground="{StaticResource WarningBrush}"
+                               VerticalAlignment="Center" Margin="0,0,14,0" />
+
+                    <TextBlock x:Name="AlertText" Grid.Column="1"
+                               Style="{StaticResource BodyText}"
+                               TextWrapping="Wrap" VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="16,0,0,0">
+                        <Button Style="{StaticResource SecondaryButton}"
+                                Content="{loc:Tr Key=AlertAnalyze}"
+                                Padding="14,7"
+                                Click="AlertAnalyze_Click" />
+                        <Button Style="{StaticResource GhostButton}"
+                                Content="{loc:Tr Key=AlertDismiss}"
+                                Padding="14,7"
+                                Margin="6,0,0,0"
+                                Click="AlertDismiss_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1">
             <views:OverviewView x:Name="Overview" />
             <views:AnalyzerView x:Name="Analyzer" Visibility="Collapsed" />
             <views:HealthView x:Name="Health" Visibility="Collapsed" />
+            <views:LargeFilesView x:Name="LargeFiles" Visibility="Collapsed" />
+            <views:DuplicatesView x:Name="Duplicates" Visibility="Collapsed" />
+            <views:CleanupView x:Name="Cleanup" Visibility="Collapsed" />
             <views:HistoryView x:Name="History" Visibility="Collapsed" />
             <views:SettingsView x:Name="Settings" Visibility="Collapsed" />
             <views:AboutView x:Name="About" Visibility="Collapsed" />
+            <views:ComparisonView x:Name="Compare" Visibility="Collapsed" />
+            </Grid>
         </Grid>
+
+        <!-- Ctrl+K command palette (overlay) -->
+        <views:CommandPalette x:Name="Palette" Grid.ColumnSpan="2" Panel.ZIndex="100" />
     </Grid>
 </Window>

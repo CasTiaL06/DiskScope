@@ -5,8 +5,8 @@
 **TR:** Windows için modern, taşınabilir (portable) bir disk ve depolama alanı analiz uygulaması.
 **EN:** A modern, portable disk and storage analyzer for Windows.
 
-> **Durum / Status:** Erken geliştirme aşaması (v0.x). Genel Bakış, Disk Analizi (treemap), Disk Sağlığı, Tarama Geçmişi ve Ayarlar çalışıyor; Büyük Dosyalar, Yinelenen Dosyalar ve Temizlik Merkezi yol haritasında.
-> Early development (v0.x). Overview, Disk Analyzer (treemap), Disk Health, Scan History and Settings work; Large Files, Duplicate Finder and Cleanup Center are on the roadmap.
+> **Durum / Status:** Erken geliştirme aşaması (v0.x). Genel Bakış, Disk Analizi (treemap), Büyük Dosyalar, Yinelenen Dosyalar, Temizlik Merkezi, Klasör Karşılaştırma, Disk Sağlığı, Tarama Geçmişi ve Ayarlar çalışıyor.
+> Early development (v0.x). Overview, Disk Analyzer (treemap), Large Files, Duplicate Finder, Cleanup Center, Folder Comparison, Disk Health, Scan History and Settings work.
 
 [![CI](https://github.com/CasTiaL06/DiskScope/actions/workflows/ci.yml/badge.svg)](https://github.com/CasTiaL06/DiskScope/actions/workflows/ci.yml)
 
@@ -14,10 +14,19 @@
 
 - **Genel Bakış:** toplam/kullanılan/boş alan, disk başına doluluk halkası, kategori dağılımı, en çok yer kaplayan klasörler, disk sağlığı özeti, son analizler ve son 7 günün doluluk grafiği
 - **Disk Analizi:** disk veya klasörü arka planda tarar (iptal edilebilir, ilerleme gösterir); erişilemeyen klasörler raporlanır
-- **Treemap:** klasör ve dosya boyutlarını iç içe ve dosya uzantısına göre renkli gösterir; üzerine gelince bilgi kartı, tıklayınca seçim, çift tıklayınca içeri girme, sağ tık menüsü
+- **Treemap:** klasör ve dosya boyutlarını iç içe ve dosya uzantısına göre renkli gösterir; üzerine gelince bilgi kartı, tıklayınca seçim, çift tıklayınca içeri girme, sağ tık menüsü. Sağ panelden bir dosya türüne tıklayınca treemap'te yalnızca o tür vurgulanır
+- **Akıllı İpuçları:** analiz sonucundan çıkan bilgilendirmeler (örn. hiberfil.sys boyutu, en büyük dosya, alanın büyük kısmını kaplayan klasörler/türler). Hiçbir dosyaya dokunmaz
+- **Klasör Karşılaştırma:** iki klasörü karşılaştırır: yalnızca birinde olanlar, ikisinde de olup farklı olanlar (boyut / tarih / isteğe bağlı SHA-256 içerik doğrulaması) ve aynı olanlar. Hiçbir şeyi değiştirmez
+- **Favori klasörler** (Genel Bakış, analiz ekranındaki yıldız düğmesi ve Ctrl+K), **disk doluluk uyarısı** (eşik ayarlanabilir; uygulama açıkken üstte gösterilir)
+- **Koyu / Açık / Sistem** görünüm modu
+- **Temizlik Merkezi:** yalnızca geçici dosyaları ve önbellekleri (kullanıcı Temp klasörü, Chrome/Edge/Brave/Firefox önbelleği, shader/internet önbelleği, çökme dökümleri) listeler. Seçilenler yalnızca **onayınla** ve **Geri Dönüşüm Kutusu'na** gönderilir; kalıcı silme yoktur. Windows, Program Files, Belgeler, İndirilenler ve OneDrive klasörlerine ve sistem dosyalarına kodda kilitli olarak dokunulmaz; yönetici izni gerekmez
+- **Yinelenen Dosyalar:** içeriği birebir aynı olan dosyaları bulur (boyut → ilk 64 KB özeti → tüm içerik SHA-256; yalnızca isme bakmaz). Hiçbir dosyayı silmez veya değiştirmez; gruplar listelenir, konum açılır, CSV olarak kaydedilir
+- **Taramayı duraklat / devam ettir** ve **dışa aktarma** (CSV, JSON, kendi başına açılan HTML rapor)
+- **Büyük Dosyalar:** son analizdeki en büyük 100 dosya; arama ve "Konumu aç"
+- **Ctrl+K komut paleti:** sayfalara hızlı geçiş, klasör analizi başlatma ve analiz edilen klasör/dosyalar içinde arama
 - **Disk Sağlığı:** Windows'un bildirdiği sağlık durumu; sıcaklık ve çalışma süresi okunabiliyorsa gösterilir (bazı disklerde yönetici izni gerekir, okunamazsa uydurulmaz)
 - **Tarama Geçmişi:** tamamlanan analizler kalıcı saklanır, tek tıkla tekrar analiz edilebilir
-- **Ayarlar:** Türkçe/İngilizce dil, Genel Bakış arka planı (hazır görseller veya kendi görselin; seçim kalıcıdır), veri klasörü
+- **Ayarlar:** Türkçe/İngilizce dil, vurgu rengi teması (Neon Mavi-Mor, Turkuaz, Gün Batımı), Genel Bakış arka planı (hazır görseller veya kendi görselin; seçimler kalıcıdır), veri klasörü
 - Koyu, mavi-mor neon temalı modern tasarım ve yumuşak animasyonlar
 - **Taşınabilir:** ayarlar, geçmiş ve günlükler uygulamanın yanındaki `Data` klasöründe tutulur
 
@@ -27,7 +36,7 @@
 
 ## Yol haritası / Roadmap
 
-Büyük dosyalar listesi · Tarama sırasında duraklatma · Yinelenen dosya bulucu · Temizlik merkezi (yalnızca kullanıcı onayıyla, Geri Dönüşüm Kutusu'na) · Dışa aktarma · Açık tema
+Tarama profilleri · Hariç tutma kuralları · Dosya denetçisi · Tarihe göre büyük/eski dosyalar
 
 Ayrıntılar: [`docs/DiskScope-Design-and-Plan.md`](docs/DiskScope-Design-and-Plan.md)
 
@@ -69,11 +78,11 @@ dotnet publish src\DiskScope.App\DiskScope.App.csproj -c Release -r win-x64 --se
 
 ## Sürüm yayınlama / Releasing
 
-`v0.2.0` gibi bir etiket gönderildiğinde GitHub Actions testleri çalıştırır, taşınabilir zip'i üretir ve Releases sayfasına ekler:
+`v0.6.0` gibi bir etiket gönderildiğinde GitHub Actions testleri çalıştırır, taşınabilir zip'i üretir ve Releases sayfasına ekler:
 
 ```powershell
-git tag v0.2.0
-git push origin v0.2.0
+git tag v0.6.0
+git push origin v0.6.0
 ```
 
 ## Lisans / License

@@ -32,9 +32,11 @@ public partial class OverviewView : UserControl
         InitializeComponent();
 
         ApplyHero();
+        UpdateFavorites();
 
         AppServices.Background.Changed += (_, _) => ApplyHero();
         AppServices.ScanHistoryChanged += async (_, _) => await LoadHistoryAsync();
+        AppServices.FavoritesChanged += (_, _) => UpdateFavorites();
         LocalizationManager.Instance.PropertyChanged += (_, _) => RefreshTexts();
 
         Loaded += async (_, _) =>
@@ -341,6 +343,56 @@ public partial class OverviewView : UserControl
             AnalyzeRequested?.Invoke(
                 this,
                 new AnalyzeRequestedEventArgs(row.Path, DriveHelper.GetUsedBytesIfRoot(row.Path)));
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Favori klasörler
+    // ------------------------------------------------------------------
+
+    private void UpdateFavorites()
+    {
+        var rows = AppServices.Settings.FavoriteFolders
+            .Select(path => new FavoriteRow(path, FavoriteName(path)))
+            .ToList();
+
+        FavoritesList.ItemsSource = rows;
+        FavoritesEmpty.Visibility = rows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private static string FavoriteName(string path)
+    {
+        var trimmed = path.TrimEnd('\\', '/');
+        var name = Path.GetFileName(trimmed);
+
+        return string.IsNullOrEmpty(name) ? path : name;
+    }
+
+    private void Favorite_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: FavoriteRow row })
+        {
+            AnalyzeRequested?.Invoke(
+                this,
+                new AnalyzeRequestedEventArgs(row.Path, DriveHelper.GetUsedBytesIfRoot(row.Path)));
+        }
+    }
+
+    private async void RemoveFavorite_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: FavoriteRow row })
+        {
+            await AppServices.RemoveFavoriteAsync(row.Path);
+        }
+    }
+
+    private async void AddFavorite_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog { Multiselect = false };
+
+        if (dialog.ShowDialog(Window.GetWindow(this)) == true)
+        {
+            await AppServices.AddFavoriteAsync(dialog.FolderName);
         }
     }
 

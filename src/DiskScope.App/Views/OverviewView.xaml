@@ -79,13 +79,13 @@
                                 <TextBlock FontFamily="Segoe UI Variable Display, Segoe UI"
                                            FontSize="42"
                                            FontWeight="Bold"
-                                           Foreground="{StaticResource TextPrimaryBrush}">
+                                           Foreground="#FFF2F5FF">
                                     <Run Text="Nex" /><Run Text="Disk" Foreground="{StaticResource AccentCyanBrush}" />
                                 </TextBlock>
 
                                 <TextBlock Text="{loc:Tr Key=BrandTagline}"
                                            FontSize="15"
-                                           Foreground="{StaticResource TextSecondaryBrush}"
+                                           Foreground="#FFB8C1DC"
                                            Margin="2,2,0,0" />
 
                                 <StackPanel Orientation="Horizontal" Margin="0,16,0,0">
@@ -357,6 +357,65 @@
                            Text="{loc:Tr Key=OverviewEmpty}"
                            Style="{StaticResource BodyText}"
                            Foreground="{StaticResource TextSecondaryBrush}"
+                           Visibility="Collapsed" />
+            </Grid>
+
+            <!-- Favorite folders -->
+            <Grid Margin="2,6,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Text="{loc:Tr Key=OverviewFavorites}" Style="{StaticResource SubtitleText}" VerticalAlignment="Center" />
+
+                <Button Grid.Column="1"
+                        Style="{StaticResource LinkButton}"
+                        Content="{loc:Tr Key=FavoriteAdd}"
+                        Click="AddFavorite_Click" />
+            </Grid>
+
+            <Grid Margin="0,0,0,18">
+                <ItemsControl x:Name="FavoritesList">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource CardStyle}" Padding="0" CornerRadius="12" Margin="0,0,12,12">
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource GhostButton}"
+                                            Padding="16,11,10,11"
+                                            Click="Favorite_Click"
+                                            ToolTip="{Binding Path}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="&#x2605;" Foreground="#FFE8B04B" FontSize="15"
+                                                       VerticalAlignment="Center" Margin="0,0,10,0" />
+                                            <TextBlock Text="{Binding Name}" Style="{StaticResource BodyText}"
+                                                       MaxWidth="220" TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+
+                                    <Button Style="{StaticResource GhostButton}"
+                                            Content="&#x2715;"
+                                            FontSize="11"
+                                            Padding="8,11,12,11"
+                                            Click="RemoveFavorite_Click"
+                                            ToolTip="{loc:Tr Key=FavoriteRemove}" />
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock x:Name="FavoritesEmpty"
+                           Text="{loc:Tr Key=FavoritesEmpty}"
+                           Style="{StaticResource CaptionText}"
+                           TextWrapping="Wrap"
                            Visibility="Collapsed" />
             </Grid>
 

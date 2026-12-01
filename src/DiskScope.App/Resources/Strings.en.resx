@@ -152,4 +152,146 @@
   <data name="AboutVersion" xml:space="preserve"><value>Version {0}</value></data>
   <data name="AboutLicense" xml:space="preserve"><value>Open source under the MIT License</value></data>
   <data name="AboutGitHub" xml:space="preserve"><value>View on GitHub</value></data>
+  <data name="PaletteNoResults" xml:space="preserve"><value>No results.</value></data>
+  <data name="PaletteHint" xml:space="preserve"><value>↑↓ navigate · Enter select · Esc close</value></data>
+  <data name="PaletteActionPickFolder" xml:space="preserve"><value>Analyze folder</value></data>
+  <data name="PaletteAction" xml:space="preserve"><value>Action</value></data>
+  <data name="PalettePage" xml:space="preserve"><value>Page</value></data>
+  <data name="PaletteFolder" xml:space="preserve"><value>Folder</value></data>
+  <data name="PaletteFile" xml:space="preserve"><value>File</value></data>
+  <data name="SearchPill" xml:space="preserve"><value>Search…</value></data>
+  <data name="CardInsights" xml:space="preserve"><value>Smart Insights</value></data>
+  <data name="InsightHibernation" xml:space="preserve"><value>hiberfil.sys takes {0} ({1:0.0}%). If you do not use hibernation it can be turned off in Windows settings.</value></data>
+  <data name="InsightPageFile" xml:space="preserve"><value>pagefile.sys takes {0} ({1:0.0}%). It is the Windows virtual memory file; do not delete it by hand.</value></data>
+  <data name="InsightLargestFile" xml:space="preserve"><value>The largest file is {0} ({1}, {2:0.0}%). See the Large Files page for its location.</value></data>
+  <data name="InsightDominantCategory" xml:space="preserve"><value>{1:0.0}% of the space ({2}) is in "{0}" files.</value></data>
+  <data name="InsightTopFolders" xml:space="preserve"><value>The largest folders ({0}) take {1:0.0}% of the space.</value></data>
+  <data name="InsightSkipped" xml:space="preserve"><value>{0:N0} items could not be read because of permissions or access; results may be incomplete for them.</value></data>
+  <data name="HighlightHint" xml:space="preserve"><value>Click a type to highlight it in the treemap.</value></data>
+  <data name="LargeFilesDesc" xml:space="preserve"><value>The 100 largest files from your last scan.</value></data>
+  <data name="LargeFilesEmpty" xml:space="preserve"><value>Analyze a drive or folder first to see its large files.</value></data>
+  <data name="LargeFilesCount" xml:space="preserve"><value>{0:N0} files</value></data>
+  <data name="LargeFilesOpenLocation" xml:space="preserve"><value>Show location</value></data>
+  <data name="LargeFilesNoMatch" xml:space="preserve"><value>No matching files.</value></data>
+  <data name="SettingsTheme" xml:space="preserve"><value>Accent color</value></data>
+  <data name="SettingsThemeDesc" xml:space="preserve"><value>Choose the neon accent colors of the app. The change applies immediately.</value></data>
+  <data name="ThemeNeon" xml:space="preserve"><value>Neon Blue-Purple</value></data>
+  <data name="ThemeAqua" xml:space="preserve"><value>Aqua</value></data>
+  <data name="ThemeSunset" xml:space="preserve"><value>Sunset</value></data>
+  <data name="ToolExport" xml:space="preserve"><value>Export</value></data>
+  <data name="ExportCsv" xml:space="preserve"><value>Save as CSV</value></data>
+  <data name="ExportJson" xml:space="preserve"><value>Save as JSON</value></data>
+  <data name="ExportHtml" xml:space="preserve"><value>Save as HTML report</value></data>
+  <data name="ExportDone" xml:space="preserve"><value>Report saved:
+{0}</value></data>
+  <data name="ExportFailed" xml:space="preserve"><value>The report could not be saved: {0}</value></data>
+  <data name="ActionPause" xml:space="preserve"><value>Pause</value></data>
+  <data name="ActionResume" xml:space="preserve"><value>Resume</value></data>
+  <data name="StatusPaused" xml:space="preserve"><value>Paused: {0}</value></data>
+  <data name="ReportTitle" xml:space="preserve"><value>NexDisk Report</value></data>
+  <data name="ReportGenerated" xml:space="preserve"><value>Generated</value></data>
+  <data name="ReportTopFolders" xml:space="preserve"><value>Largest folders</value></data>
+  <data name="ReportLargeFiles" xml:space="preserve"><value>Largest files</value></data>
+  <data name="ReportPath" xml:space="preserve"><value>Path</value></data>
+  <data name="DupDesc" xml:space="preserve"><value>Finds files with identical content (content is compared, not just names). This page never deletes or changes any file; it only lists them.</value></data>
+  <data name="DupFolder" xml:space="preserve"><value>Folder to search</value></data>
+  <data name="DupNoFolder" xml:space="preserve"><value>No folder chosen yet</value></data>
+  <data name="DupMinSize" xml:space="preserve"><value>Minimum file size</value></data>
+  <data name="DupStart" xml:space="preserve"><value>Start search</value></data>
+  <data name="DupIdle" xml:space="preserve"><value>Choose a folder and start the search.</value></data>
+  <data name="DupPhaseEnumerating0" xml:space="preserve"><value>Listing files…</value></data>
+  <data name="DupPhaseEnumerating" xml:space="preserve"><value>Listing files… {0:N0} candidates</value></data>
+  <data name="DupPhasePartial" xml:space="preserve"><value>Quick comparison: {0:N0} / {1:N0} files</value></data>
+  <data name="DupPhaseFull" xml:space="preserve"><value>Verifying content: {0} / {1}</value></data>
+  <data name="DupNone" xml:space="preserve"><value>No duplicate files found ({0:N0} files compared).</value></data>
+  <data name="DupSummary" xml:space="preserve"><value>{0:N0} duplicate groups · {1} reclaimable · {2:N0} files compared</value></data>
+  <data name="DupShowingFirst" xml:space="preserve"><value>Showing the first {0:N0} groups.</value></data>
+  <data name="DupSkipped" xml:space="preserve"><value>{0:N0} items could not be read.</value></data>
+  <data name="DupCancelled" xml:space="preserve"><value>The search was cancelled.</value></data>
+  <data name="DupFailed" xml:space="preserve"><value>The search could not be completed: {0}</value></data>
+  <data name="DupGroupTitle" xml:space="preserve"><value>{0} × {1} copies</value></data>
+  <data name="DupWasted" xml:space="preserve"><value>{0} reclaimable</value></data>
+  <data name="DupMorePaths" xml:space="preserve"><value>… and {0:N0} more files</value></data>
+  <data name="DupExport" xml:space="preserve"><value>Save as CSV</value></data>
+  <data name="NavigationCleanup" xml:space="preserve"><value>Cleanup Center</value></data>
+  <data name="CleanDesc" xml:space="preserve"><value>Finds temporary files and caches. Nothing is moved or deleted without your approval.</value></data>
+  <data name="CleanSafetyTitle" xml:space="preserve"><value>Safe cleanup</value></data>
+  <data name="CleanSafety1" xml:space="preserve"><value>• Only temporary files and caches are scanned. Your documents, Downloads, games and programs are never scanned.</value></data>
+  <data name="CleanSafety2" xml:space="preserve"><value>• Nothing is permanently deleted. What you select is sent to the Windows Recycle Bin, where you can restore it.</value></data>
+  <data name="CleanSafety3" xml:space="preserve"><value>• Disk space is freed when you empty the Recycle Bin (you do that step yourself).</value></data>
+  <data name="CleanSafety4" xml:space="preserve"><value>• No administrator rights are needed. The Windows and Program Files folders and system files are never touched.</value></data>
+  <data name="CleanScan" xml:space="preserve"><value>Start scan</value></data>
+  <data name="CleanScanning" xml:space="preserve"><value>Searching…</value></data>
+  <data name="CleanFound" xml:space="preserve"><value>{0:N0} files found · {1}</value></data>
+  <data name="CleanScanFailed" xml:space="preserve"><value>Scan failed: {0}</value></data>
+  <data name="CleanCount" xml:space="preserve"><value>{0:N0} files</value></data>
+  <data name="CleanMoreFiles" xml:space="preserve"><value>… and {0:N0} more files</value></data>
+  <data name="CleanToggleFiles" xml:space="preserve"><value>Show / hide files</value></data>
+  <data name="CleanSelected" xml:space="preserve"><value>Selected: {0:N0} files · {1}</value></data>
+  <data name="CleanRecycleNote" xml:space="preserve"><value>Selected files are sent to the Recycle Bin; they are not permanently deleted.</value></data>
+  <data name="CleanRun" xml:space="preserve"><value>Send selected to Recycle Bin</value></data>
+  <data name="CleanProgress" xml:space="preserve"><value>Sending… {0:N0} / {1:N0}</value></data>
+  <data name="CleanFailed" xml:space="preserve"><value>An error occurred during cleanup: {0}</value></data>
+  <data name="CleanConfirmBody" xml:space="preserve"><value>{0:N0} files ({1}) will be sent to the Recycle Bin:</value></data>
+  <data name="CleanConfirmNote" xml:space="preserve"><value>Files will not be permanently deleted; you can restore them from the Recycle Bin. Continue?</value></data>
+  <data name="CleanResult" xml:space="preserve"><value>{0:N0} files ({1}) were sent to the Recycle Bin.</value></data>
+  <data name="CleanResultFailed" xml:space="preserve"><value>{0:N0} files could not be sent (they may be in use).</value></data>
+  <data name="CleanResultProtected" xml:space="preserve"><value>{0:N0} files were skipped by safety rules.</value></data>
+  <data name="CleanResultDeclined" xml:space="preserve"><value>Windows showed a warning and the operation was stopped.</value></data>
+  <data name="CleanResultCancelled" xml:space="preserve"><value>The operation was cancelled.</value></data>
+  <data name="CleanEmptyBinHint" xml:space="preserve"><value>To actually free the space, empty the Recycle Bin. You can open it, review the contents and restore anything you want to keep.</value></data>
+  <data name="CleanOpenRecycleBin" xml:space="preserve"><value>Open Recycle Bin</value></data>
+  <data name="CleanupCatUserTemp" xml:space="preserve"><value>Temporary files</value></data>
+  <data name="CleanupCatDescUserTemp" xml:space="preserve"><value>Files in your temporary folder that are older than 24 hours.</value></data>
+  <data name="CleanupCatBrowserCache" xml:space="preserve"><value>Browser caches</value></data>
+  <data name="CleanupCatDescBrowserCache" xml:space="preserve"><value>Cache files of Chrome, Edge, Brave and Firefox. Files in use are skipped while the browser is open; closing it first is best.</value></data>
+  <data name="CleanupCatSystemCache" xml:space="preserve"><value>Application caches</value></data>
+  <data name="CleanupCatDescSystemCache" xml:space="preserve"><value>Shader cache, internet cache, crash dumps and error reports. Rebuilt when needed.</value></data>
+  <data name="SettingsMode" xml:space="preserve"><value>Appearance</value></data>
+  <data name="SettingsModeDesc" xml:space="preserve"><value>Dark, light, or follow the Windows setting. The change applies immediately.</value></data>
+  <data name="ModeDark" xml:space="preserve"><value>Dark</value></data>
+  <data name="ModeLight" xml:space="preserve"><value>Light</value></data>
+  <data name="ModeSystem" xml:space="preserve"><value>System</value></data>
+  <data name="OverviewFavorites" xml:space="preserve"><value>Favorite Folders</value></data>
+  <data name="FavoriteAdd" xml:space="preserve"><value>+ Add folder</value></data>
+  <data name="FavoriteRemove" xml:space="preserve"><value>Remove from favorites</value></data>
+  <data name="FavoriteAddCurrent" xml:space="preserve"><value>Add this folder to favorites</value></data>
+  <data name="FavoritesEmpty" xml:space="preserve"><value>Add the folders you use most and analyze them in one click. You can also add them with the star button in Disk Analyzer.</value></data>
+  <data name="PaletteFavorite" xml:space="preserve"><value>Favorite</value></data>
+  <data name="AlertOne" xml:space="preserve"><value>Drive {0} is {1:0}% full; only {2} free space is left.</value></data>
+  <data name="AlertMany" xml:space="preserve"><value>Usage threshold exceeded: {0}</value></data>
+  <data name="AlertItem" xml:space="preserve"><value>{0} ({1:0}%)</value></data>
+  <data name="AlertAnalyze" xml:space="preserve"><value>Analyze</value></data>
+  <data name="AlertDismiss" xml:space="preserve"><value>Dismiss</value></data>
+  <data name="SettingsNotifications" xml:space="preserve"><value>Disk usage notification</value></data>
+  <data name="SettingsNotificationsDesc" xml:space="preserve"><value>A warning appears at the top of the app when a local drive reaches the usage level you choose. The warning is only shown while the app is open.</value></data>
+  <data name="SettingsNotifyEnable" xml:space="preserve"><value>Show disk usage warning</value></data>
+  <data name="SettingsNotifyThreshold" xml:space="preserve"><value>Warning threshold</value></data>
+  <data name="NavigationCompare" xml:space="preserve"><value>Folder Comparison</value></data>
+  <data name="CmpDesc" xml:space="preserve"><value>Compares two folders: files only in one of them, files in both that differ, and identical files. It never changes any file.</value></data>
+  <data name="CmpFolderA" xml:space="preserve"><value>Folder A</value></data>
+  <data name="CmpFolderB" xml:space="preserve"><value>Folder B</value></data>
+  <data name="CmpNoFolder" xml:space="preserve"><value>No folder chosen yet</value></data>
+  <data name="CmpVerify" xml:space="preserve"><value>Verify content (SHA-256)</value></data>
+  <data name="CmpVerifyHint" xml:space="preserve"><value>Slower; compares the content of same-size files byte for byte. When off, size and modified date are compared.</value></data>
+  <data name="CmpStart" xml:space="preserve"><value>Compare</value></data>
+  <data name="CmpIdle" xml:space="preserve"><value>Choose two folders and start the comparison.</value></data>
+  <data name="CmpRunning" xml:space="preserve"><value>Comparing…</value></data>
+  <data name="CmpCancelled" xml:space="preserve"><value>The comparison was cancelled.</value></data>
+  <data name="CmpSameFolder" xml:space="preserve"><value>The two folders must be different.</value></data>
+  <data name="CmpFailed" xml:space="preserve"><value>The comparison failed: {0}</value></data>
+  <data name="CmpDone" xml:space="preserve"><value>Comparison complete ({0:0.0} s).</value></data>
+  <data name="CmpSummaryA" xml:space="preserve"><value>A: {0:N0} files · {1}</value></data>
+  <data name="CmpSummaryB" xml:space="preserve"><value>B: {0:N0} files · {1}</value></data>
+  <data name="CmpSummarySame" xml:space="preserve"><value>Identical: {0:N0} files ({1})</value></data>
+  <data name="CmpNoteVerified" xml:space="preserve"><value>Content was verified with SHA-256.</value></data>
+  <data name="CmpNoteUnverified" xml:space="preserve"><value>Content was not verified: files counted as identical matched by size and date.</value></data>
+  <data name="CmpOnlyA" xml:space="preserve"><value>Only in A ({0:N0})</value></data>
+  <data name="CmpOnlyB" xml:space="preserve"><value>Only in B ({0:N0})</value></data>
+  <data name="CmpDifferent" xml:space="preserve"><value>Different ({0:N0})</value></data>
+  <data name="CmpRowOnlyA" xml:space="preserve"><value>Exists only in A</value></data>
+  <data name="CmpRowOnlyB" xml:space="preserve"><value>Exists only in B</value></data>
+  <data name="CmpKindSize" xml:space="preserve"><value>Size differs</value></data>
+  <data name="CmpKindContent" xml:space="preserve"><value>Same size, different content</value></data>
+  <data name="CmpKindDate" xml:space="preserve"><value>Same size, different modified date</value></data>
 </root>

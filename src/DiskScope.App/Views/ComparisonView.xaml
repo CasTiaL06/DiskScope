@@ -1,0 +1,141 @@
+<UserControl x:Class="DiskScope.App.Views.ComparisonView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:DiskScope.App.Localization">
+
+    <Grid Margin="32,28,32,24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Margin="0,0,0,18">
+            <TextBlock Text="{loc:Tr Key=NavigationCompare}" Style="{StaticResource DisplayText}" />
+            <TextBlock Text="{loc:Tr Key=CmpDesc}"
+                       Style="{StaticResource BodyText}"
+                       Foreground="{StaticResource TextSecondaryBrush}"
+                       TextWrapping="Wrap"
+                       Margin="0,6,0,0" />
+        </StackPanel>
+
+        <!-- Setup -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="22" Margin="0,0,0,14">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Key=CmpFolderA}" Style="{StaticResource CaptionText}" />
+                        <TextBlock x:Name="PathAText" Style="{StaticResource SubtitleText}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <Button x:Name="PickAButton" Grid.Column="1"
+                            Style="{StaticResource SecondaryButton}"
+                            Content="{loc:Tr Key=ToolPickFolder}"
+                            VerticalAlignment="Center" Margin="16,0,0,0"
+                            Click="PickA_Click" />
+                </Grid>
+
+                <Grid Margin="0,16,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="{loc:Tr Key=CmpFolderB}" Style="{StaticResource CaptionText}" />
+                        <TextBlock x:Name="PathBText" Style="{StaticResource SubtitleText}"
+                                   TextTrimming="CharacterEllipsis" Margin="0,3,0,0" />
+                    </StackPanel>
+
+                    <Button x:Name="PickBButton" Grid.Column="1"
+                            Style="{StaticResource SecondaryButton}"
+                            Content="{loc:Tr Key=ToolPickFolder}"
+                            VerticalAlignment="Center" Margin="16,0,0,0"
+                            Click="PickB_Click" />
+                </Grid>
+
+                <StackPanel Orientation="Horizontal" Margin="0,18,0,0">
+                    <CheckBox x:Name="VerifyCheck" Style="{StaticResource DarkCheckBox}" VerticalAlignment="Center" />
+                    <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{loc:Tr Key=CmpVerify}" Style="{StaticResource BodyText}" />
+                        <TextBlock Text="{loc:Tr Key=CmpVerifyHint}" Style="{StaticResource CaptionText}" />
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Margin="0,20,0,0">
+                    <Button x:Name="CompareButton"
+                            Style="{StaticResource PrimaryButton}"
+                            Content="{loc:Tr Key=CmpStart}"
+                            Click="Compare_Click" />
+
+                    <Button x:Name="CancelButton"
+                            Style="{StaticResource SecondaryButton}"
+                            Content="{loc:Tr Key=CommonCancel}"
+                            Margin="8,0,0,0"
+                            Visibility="Collapsed"
+                            Click="Cancel_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Status + summary -->
+        <StackPanel Grid.Row="2" Margin="0,0,0,12">
+            <TextBlock x:Name="StatusText" Style="{StaticResource BodyText}"
+                       Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+
+            <Border x:Name="SummaryCard" Style="{StaticResource CardStyle}" Padding="20,16" Margin="0,10,0,0"
+                    Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock x:Name="SummaryA" Style="{StaticResource BodyText}" />
+                    <TextBlock x:Name="SummaryB" Style="{StaticResource BodyText}" Margin="0,6,0,0" />
+                    <TextBlock x:Name="SummarySame" Style="{StaticResource BodyText}"
+                               Foreground="{StaticResource SuccessBrush}" Margin="0,6,0,0" />
+                    <TextBlock x:Name="SummaryNote" Style="{StaticResource CaptionText}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- View switch -->
+        <StackPanel x:Name="ViewSwitch" Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,10" Visibility="Collapsed">
+            <RadioButton x:Name="ViewOnlyA" GroupName="CmpView" Style="{StaticResource ChoiceChip}" Checked="View_Checked" />
+            <RadioButton x:Name="ViewOnlyB" GroupName="CmpView" Style="{StaticResource ChoiceChip}" Checked="View_Checked" />
+            <RadioButton x:Name="ViewDifferent" GroupName="CmpView" Style="{StaticResource ChoiceChip}" Checked="View_Checked" />
+        </StackPanel>
+
+        <!-- Results -->
+        <ListBox x:Name="ResultList" Grid.Row="4"
+                 Style="{StaticResource PlainListBox}"
+                 ItemContainerStyle="{StaticResource RowItemStyle}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Path}" Style="{StaticResource BodyText}"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}" />
+                            <TextBlock Text="{Binding Detail}" Style="{StaticResource CaptionText}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Column="1" Text="{Binding SizeText}"
+                                   Style="{StaticResource BodyText}"
+                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   VerticalAlignment="Center" Margin="12,0,6,0" />
+                    </Grid>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

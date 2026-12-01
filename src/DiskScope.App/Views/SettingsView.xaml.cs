@@ -34,6 +34,25 @@ public partial class SettingsView : UserControl
         LangTurkish.IsChecked = app.Localization.CurrentCulture.Name == "tr-TR";
         LangEnglish.IsChecked = app.Localization.CurrentCulture.Name != "tr-TR";
 
+        var theme = AppServices.Settings.AccentTheme;
+        var mode = AppServices.Settings.ThemeMode;
+
+        ModeDark.IsChecked = mode == "dark";
+        ModeLight.IsChecked = mode == "light";
+        ModeSystem.IsChecked = mode == "system";
+
+        ThemeNeon.IsChecked = theme == "neon";
+        ThemeAqua.IsChecked = theme == "aqua";
+        ThemeSunset.IsChecked = theme == "sunset";
+
+        var settings = AppServices.Settings;
+
+        NotifyCheck.IsChecked = settings.NotificationsEnabled;
+        Thr80.IsChecked = settings.NotifyThresholdPercent == 80;
+        Thr85.IsChecked = settings.NotifyThresholdPercent == 85;
+        Thr90.IsChecked = settings.NotifyThresholdPercent == 90;
+        Thr95.IsChecked = settings.NotifyThresholdPercent == 95;
+
         _initializing = false;
 
         LocalizationManager.Instance.PropertyChanged += (_, _) => RebuildBackgrounds();
@@ -61,6 +80,104 @@ public partial class SettingsView : UserControl
         catch (Exception ex)
         {
             Log.Error(ex, "Dil değiştirilemedi.");
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Disk doluluk bildirimi
+    // ------------------------------------------------------------------
+
+    private async void Notify_Changed(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        AppServices.Settings.NotificationsEnabled = NotifyCheck.IsChecked == true;
+
+        await SaveNotificationSettingsAsync();
+    }
+
+    private async void Threshold_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        AppServices.Settings.NotifyThresholdPercent =
+            Thr80.IsChecked == true ? 80
+            : Thr85.IsChecked == true ? 85
+            : Thr95.IsChecked == true ? 95
+            : 90;
+
+        await SaveNotificationSettingsAsync();
+    }
+
+    private static async Task SaveNotificationSettingsAsync()
+    {
+        try
+        {
+            await AppServices.SaveSettingsAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Bildirim ayarları kaydedilemedi.");
+        }
+
+        AppServices.RaiseNotificationSettingsChanged();
+    }
+
+    // ------------------------------------------------------------------
+    // Görünüm modu (koyu / açık / sistem)
+    // ------------------------------------------------------------------
+
+    private async void Mode_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        var mode = ModeLight.IsChecked == true ? "light" : ModeSystem.IsChecked == true ? "system" : "dark";
+
+        AppServices.Settings.ThemeMode = mode;
+        ThemeService.Apply(AppServices.Settings.AccentTheme, mode);
+
+        try
+        {
+            await AppServices.SaveSettingsAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Görünüm modu kaydedilemedi.");
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Vurgu rengi
+    // ------------------------------------------------------------------
+
+    private async void Theme_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_initializing)
+        {
+            return;
+        }
+
+        var id = ThemeAqua.IsChecked == true ? "aqua" : ThemeSunset.IsChecked == true ? "sunset" : "neon";
+
+        AppServices.Settings.AccentTheme = id;
+        ThemeService.Apply(id, AppServices.Settings.ThemeMode);
+
+        try
+        {
+            await AppServices.SaveSettingsAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Tema seçimi kaydedilemedi.");
         }
     }
 
